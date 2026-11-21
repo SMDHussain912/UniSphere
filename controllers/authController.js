@@ -70,7 +70,9 @@ const register = asyncHandler(async (req, res, next) => {
   // Clear captcha after use
   delete req.session.captcha;
 
-  sendTokenResponse(user, 201, res, 'User registered successfully');
+  sendTokenResponse(user, 201, res, 'User registered successfully', {
+    includeToken: req.get('X-Auth-Mode') !== 'cookie',
+  });
 });
 
 /**
@@ -109,7 +111,9 @@ const login = asyncHandler(async (req, res, next) => {
   // Clear captcha after use
   delete req.session.captcha;
 
-  sendTokenResponse(user, 200, res, 'Login successful');
+  sendTokenResponse(user, 200, res, 'Login successful', {
+    includeToken: req.get('X-Auth-Mode') !== 'cookie',
+  });
 });
 
 /**
@@ -118,21 +122,34 @@ const login = asyncHandler(async (req, res, next) => {
  * @access  Private
  */
 const logout = asyncHandler(async (req, res) => {
-  res.cookie('token', '', {
-    expires: new Date(Date.now()),
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-  });
+  const clearCookies = () => {
+    const cookieOptions = {
+      httpOnly: true,
+      path: '/',
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+    };
+    res.clearCookie('token', cookieOptions);
+    res.clearCookie('connect.sid', cookieOptions);
+  };
 
-  if (req.session) {
-    req.session.destroy();
-  }
+  const finishLogout = (error) => {
+    clearCookies();
+    if (error) {
+      return res.status(500).json({
+        status: 'error',
+        message: 'Unable to invalidate the server session',
+      });
+    }
 
-  res.status(200).json({
-    status: 'success',
-    message: 'Logged out successfully',
-  });
+    return res.status(200).json({
+      status: 'success',
+      message: 'Logged out successfully',
+    });
+  };
+
+  if (!req.session) return finishLogout();
+  req.session.destroy(finishLogout);
 });
 
 /**

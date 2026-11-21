@@ -28,30 +28,53 @@ const authenticate = async (req, res, next) => {
     return next(new AppError('Not authorized. Please log in.', 401));
   }
 
+  let decoded;
   try {
-    const decoded = jwt.verify(token, config.jwtSecret);
-    const currentUser = await User.findById(decoded.id).select('+role');
-
-    if (!currentUser) {
-      return next(
-        new AppError('The user belonging to this token no longer exists.', 401)
-      );
-    }
-
-    if (currentUser.active === false) {
-      return next(
-        new AppError(
-          'This account has been deactivated. Contact the super admin.',
-          403
-        )
-      );
-    }
-
-    req.user = currentUser;
-    next();
+    decoded = jwt.verify(token, config.jwtSecret);
   } catch (error) {
+    if (req.cookies && req.cookies.token) {
+      res.clearCookie('token', {
+        httpOnly: true,
+        path: '/',
+        secure: config.nodeEnv === 'production',
+        sameSite: 'lax',
+      });
+    }
     return next(new AppError('Invalid token. Please log in again.', 401));
   }
+
+  let currentUser;
+  try {
+    currentUser = await User.findById(decoded.id).select('+role');
+  } catch (error) {
+    return next(error);
+  }
+
+  if (!currentUser) {
+    if (req.cookies && req.cookies.token) {
+      res.clearCookie('token', {
+        httpOnly: true,
+        path: '/',
+        secure: config.nodeEnv === 'production',
+        sameSite: 'lax',
+      });
+    }
+    return next(
+      new AppError('The user belonging to this token no longer exists.', 401)
+    );
+  }
+
+  if (currentUser.active === false) {
+    return next(
+      new AppError(
+        'This account has been deactivated. Contact the super admin.',
+        403
+      )
+    );
+  }
+
+  req.user = currentUser;
+  next();
 };
 
 const authorize = (...roles) => {

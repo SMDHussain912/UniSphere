@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api'
+import { useAuth } from '../../auth/AuthContext'
 import { Loader, Alert, Badge, EmptyState, AdminTabs, formatDate, RequireRole } from '../../components/UI'
 
 export default function AdminPapers() {
@@ -13,6 +14,8 @@ export default function AdminPapers() {
 const KIND = { Draft: 'muted', Published: 'ok', Closed: 'bad' }
 
 function Section() {
+  const { user } = useAuth()
+  const canManage = ['question_admin', 'superadmin'].includes(user?.role)
   const [exams, setExams] = useState([])
   const [papers, setPapers] = useState([])
   const [loading, setLoading] = useState(true)
@@ -109,8 +112,8 @@ function Section() {
       <AdminTabs current="papers" />
       <Alert>{error}</Alert>
       <Alert kind="ok">{notice}</Alert>
-      <PaperForm form={form} setForm={setForm} exams={exams} onSubmit={create} />
-      <PaperList papers={papers} loading={loading} expanded={expanded} setExpanded={setExpanded} onUpload={uploadKey} onPublish={publishKey} onStatus={setStatus} onDelete={remove} />
+      {canManage && <PaperForm form={form} setForm={setForm} exams={exams} onSubmit={create} />}
+      <PaperList papers={papers} loading={loading} expanded={expanded} setExpanded={setExpanded} onUpload={uploadKey} onPublish={publishKey} onStatus={setStatus} onDelete={remove} canManage={canManage} />
     </div>
   )
 function PaperForm({ form, setForm, exams, onSubmit }) {
@@ -137,7 +140,7 @@ function PaperForm({ form, setForm, exams, onSubmit }) {
   )
 }
 
-function PaperList({ papers, loading, expanded, setExpanded, onUpload, onPublish, onStatus, onDelete }) {
+function PaperList({ papers, loading, expanded, setExpanded, onUpload, onPublish, onStatus, onDelete, canManage }) {
   if (loading) return <Loader />
   if (papers.length === 0) return <EmptyState text="No question papers yet." />
   return (
@@ -161,24 +164,24 @@ function PaperList({ papers, loading, expanded, setExpanded, onUpload, onPublish
             <button className="btn btn-ghost btn-sm" style={{ marginRight: 6 }} onClick={() => setExpanded(expanded === p._id ? '' : p._id)}>
               {expanded === p._id ? 'Hide Actions' : 'Manage'}
             </button>
-            {p.status === 'Draft' && (
+              {canManage && p.status === 'Draft' && (
               <button className="btn btn-primary btn-sm" style={{ marginRight: 6 }} onClick={() => onStatus(p._id, 'Published')}>Publish</button>
             )}
-            {p.status === 'Published' && (
+              {canManage && p.status === 'Published' && (
               <button className="btn btn-danger btn-sm" style={{ marginRight: 6 }} onClick={() => onStatus(p._id, 'Closed')}>Close</button>
             )}
-            <button className="btn btn-danger btn-sm" onClick={() => onDelete(p._id)}>Delete</button>
+            {canManage && <button className="btn btn-danger btn-sm" onClick={() => onDelete(p._id)}>Delete</button>}
           </div>
           {expanded === p._id && (
             <div className="mt">
-              <div className="field">
+                {canManage && <div className="field">
                 <label>Official Answer Key (PDF or image)</label>
                 <input type="file" accept=".pdf,.jpg,.jpeg,.png" className="input" onChange={(e) => e.target.files[0] && onUpload(p._id, e.target.files[0])} />
-              </div>
+                </div>}
               {p.answerKey?.uploaded && (
                 <p className="muted mt-sm">
                   Uploaded {formatDate(p.answerKey.uploadedAt)} {p.answerKey.originalName ? `(${p.answerKey.originalName})` : ''}{' '}
-                  {!p.answerKey.published && (
+                  {canManage && !p.answerKey.published && (
                     <button className="btn btn-primary btn-sm" onClick={() => onPublish(p._id)}>Publish Answer Key</button>
                   )}
                 </p>

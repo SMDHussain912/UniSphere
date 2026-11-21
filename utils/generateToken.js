@@ -7,7 +7,7 @@ const generateToken = (userId) => {
   });
 };
 
-const sendTokenResponse = (user, statusCode, res, message = 'Success') => {
+const sendTokenResponse = (user, statusCode, res, message = 'Success', { includeToken = true } = {}) => {
   const token = generateToken(user._id);
 
   const cookieOptions = {
@@ -20,22 +20,24 @@ const sendTokenResponse = (user, statusCode, res, message = 'Success') => {
     sameSite: 'lax',
   };
 
+  const data = {
+    user: {
+      id: user._id,
+      fullname: user.fullname,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+    },
+  }
+  if (includeToken) data.token = token
+
   res
     .status(statusCode)
     .cookie('token', token, cookieOptions)
     .json({
       status: 'success',
       message,
-      data: {
-        user: {
-          id: user._id,
-          fullname: user.fullname,
-          email: user.email,
-          phone: user.phone,
-          role: user.role,
-        },
-        token,
-      },
+      data,
     });
 };
 

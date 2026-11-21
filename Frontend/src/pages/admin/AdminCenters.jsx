@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api'
+import { useAuth } from '../../auth/AuthContext'
 import { Loader, Alert, Badge, EmptyState, AdminTabs, RequireRole } from '../../components/UI'
 
 export default function AdminCenters() {
@@ -11,6 +12,8 @@ export default function AdminCenters() {
 }
 
 function Section() {
+  const { user } = useAuth()
+  const canManage = ['exam_admin', 'superadmin'].includes(user?.role)
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -76,7 +79,7 @@ function Section() {
       <Alert>{error}</Alert>
       <Alert kind="ok">{notice}</Alert>
 
-      <div className="card">
+      {canManage && <div className="card">
         <h3 className="card-title">{editingId ? 'Edit Center' : 'Add New Center'}</h3>
         <form onSubmit={submit} className="form-grid">
           <input className="input" placeholder="Center name" value={form.name} onChange={change('name')} required />
@@ -93,7 +96,7 @@ function Section() {
             )}
           </div>
         </form>
-      </div>
+      </div>}
 
       {loading ? (
         <Loader />
@@ -103,7 +106,7 @@ function Section() {
         <div className="table-wrap mt">
           <table className="table">
             <thead>
-              <tr><th>Code</th><th>Name</th><th>City</th><th>Capacity</th><th>Status</th><th>Actions</th></tr>
+              <tr><th>Code</th><th>Name</th><th>City</th><th>Capacity</th><th>Status</th>{canManage && <th>Actions</th>}</tr>
             </thead>
             <tbody>
               {items.map((c) => (
@@ -113,10 +116,10 @@ function Section() {
                   <td>{c.city}</td>
                   <td>{c.capacity || '—'}</td>
                   <td><Badge kind={c.status === 'Active' ? 'ok' : 'muted'}>{c.status || 'Active'}</Badge></td>
-                  <td>
+                  {canManage && <td>
                     <button className="btn btn-ghost btn-sm" style={{ marginRight: 6 }} onClick={() => edit(c)}>Edit</button>
                     <button className="btn btn-danger btn-sm" onClick={() => remove(c._id)}>Delete</button>
-                  </td>
+                  </td>}
                 </tr>
               ))}
             </tbody>

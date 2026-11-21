@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api'
+import { useAuth } from '../../auth/AuthContext'
 import { Loader, Alert, Badge, EmptyState, AdminTabs, formatDate, RequireRole } from '../../components/UI'
 
 export default function AdminHallTickets() {
@@ -11,6 +12,8 @@ export default function AdminHallTickets() {
 }
 
 function Section() {
+  const { user } = useAuth()
+  const canGenerate = ['hallticket_admin', 'superadmin'].includes(user?.role)
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -52,7 +55,7 @@ function Section() {
       <Alert>{error}</Alert>
       <Alert kind="ok">{notice}</Alert>
 
-      <div className="card">
+      {canGenerate && <div className="card">
         <h3 className="card-title">Generate / Reprint Hall Ticket</h3>
         <form onSubmit={generate} className="form-grid">
           <input
@@ -65,7 +68,7 @@ function Section() {
           <div><button type="submit" className="btn btn-primary">Generate Hall Ticket</button></div>
         </form>
         <p className="muted mt-sm">Only enrollments with status confirmed and fee paid can receive a hall ticket. Generating for an existing ticket records a reprint.</p>
-      </div>
+      </div>}
 
       <div className="toolbar mt">
         <select className="select" value={filter} onChange={(e) => setFilter(e.target.value)}>

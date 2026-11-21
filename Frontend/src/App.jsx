@@ -126,7 +126,9 @@ function App() {
   return (
     <div className="app-layout">
       <Navbar />
-      <main className="container page-container">{view}</main>
+      <main className="app-main">
+        <div className="container page-container">{view}</div>
+      </main>
       <Footer />
     </div>
   )

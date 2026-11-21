@@ -63,8 +63,7 @@ export function LabTerminal({ onStopped }) {
   }, [])
 
   const connect = useCallback(() => {
-    const token = localStorage.getItem('unisphere_token')
-    if (!token || !hostRef.current || disposedRef.current) return
+    if (!hostRef.current || disposedRef.current) return
 
     if (reconnectRef.current.timer) {
       clearTimeout(reconnectRef.current.timer)
@@ -110,7 +109,7 @@ export function LabTerminal({ onStopped }) {
     socketRef.current = ws
 
     ws.onopen = () => {
-      ws.send(JSON.stringify({ type: 'auth', token }))
+      ws.send(JSON.stringify({ type: 'auth' }))
     }
 
     ws.onmessage = (event) => {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api'
+import { useAuth } from '../../auth/AuthContext'
 import { Loader, Alert, Badge, EmptyState, AdminTabs, formatDate, RequireRole } from '../../components/UI'
 
 export default function AdminEnrollments() {
@@ -13,6 +14,8 @@ export default function AdminEnrollments() {
 const KIND = { applied: 'warn', confirmed: 'ok', rejected: 'bad' }
 
 function Section() {
+  const { user } = useAuth()
+  const canManage = ['exam_admin', 'superadmin'].includes(user?.role)
   const [items, setItems] = useState([])
   const [centers, setCenters] = useState([])
   const [loading, setLoading] = useState(true)
@@ -73,16 +76,20 @@ function Section() {
           <option value="confirmed">Confirmed</option>
           <option value="rejected">Rejected</option>
         </select>
-        <select className="select" value={centerId} onChange={(e) => setCenterId(e.target.value)}>
-          <option value="">Assign Center (for confirmation)</option>
-          {centers.map((c) => (
-            <option key={c._id} value={c._id}>{c.name} ({c.code})</option>
-          ))}
-        </select>
-        <label className="muted">
-          <input type="checkbox" checked={feePaid} onChange={(e) => setFeePaid(e.target.checked)} /> Fee paid
-        </label>
-        <input className="input" placeholder="Message to candidate..." value={message} onChange={(e) => setMessage(e.target.value)} />
+        {canManage && (
+          <>
+            <select className="select" value={centerId} onChange={(e) => setCenterId(e.target.value)}>
+              <option value="">Assign Center (for confirmation)</option>
+              {centers.map((c) => (
+                <option key={c._id} value={c._id}>{c.name} ({c.code})</option>
+              ))}
+            </select>
+            <label className="muted">
+              <input type="checkbox" checked={feePaid} onChange={(e) => setFeePaid(e.target.checked)} /> Fee paid
+            </label>
+            <input className="input" placeholder="Message to candidate..." value={message} onChange={(e) => setMessage(e.target.value)} />
+          </>
+        )}
       </div>
 
       {loading ? (
@@ -94,7 +101,7 @@ function Section() {
           <table className="table">
             <thead>
               <tr>
-                <th>Reg No</th><th>Candidate</th><th>Exam</th><th>Status</th><th>Fee</th><th>Center</th><th>Enrolled</th><th>Actions</th>
+                <th>Reg No</th><th>Candidate</th><th>Exam</th><th>Status</th><th>Fee</th><th>Center</th><th>Enrolled</th>{canManage && <th>Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -107,7 +114,7 @@ function Section() {
                   <td>{en.feePaid ? <Badge kind="ok">Paid</Badge> : <Badge kind="warn">Pending</Badge>}</td>
                   <td>{en.centerId ? `${en.centerId.name} (${en.centerId.code})` : '—'}</td>
                   <td>{formatDate(en.createdAt)}</td>
-                  <td>
+                  {canManage && <td>
                     {en.status !== 'confirmed' && (
                       <button className="btn btn-primary btn-sm" style={{ marginRight: 6 }} onClick={() => act(en._id, 'confirm')}>
                         Confirm
@@ -118,7 +125,7 @@ function Section() {
                         Reject
                       </button>
                     )}
-                  </td>
+                  </td>}
                 </tr>
               ))}
             </tbody>

@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api'
-import { Loader, Alert, Badge, EmptyState, Field, AdminTabs, formatDate } from '../../components/UI'
-import { RequireAdmin } from '../../components/UI'
+import { Loader, Alert, Badge, EmptyState, Field, AdminTabs, formatDate, RequireRole } from '../../components/UI'
 
 export default function AdminExams() {
   return (
-    <RequireAdmin>
+    <RequireRole roles={['admin', 'exam_admin', 'superadmin']}>
       <Section />
-    </RequireAdmin>
+    </RequireRole>
   )
 }
 

@@ -22,6 +22,31 @@ const registry = new Map();
 const isActive = (session) =>
   session && session.status === LabSession.STATUS_ACTIVE;
 
+const isTrustedOrigin = (origin) => {
+  if (!origin) return false;
+  try {
+    return new URL(origin).origin === new URL(config.corsOrigin).origin;
+  } catch (_) {
+    return false;
+  }
+};
+
+const getCookieToken = (req) => {
+  const cookies = (req.headers.cookie || '').split(';');
+  for (const cookie of cookies) {
+    const separator = cookie.indexOf('=');
+    if (separator < 0 || cookie.slice(0, separator).trim() !== 'token') continue;
+    return cookie.slice(separator + 1).trim();
+  }
+  return '';
+};
+
+const resolveAuthToken = (parsed, req) => {
+  if (!parsed || parsed.type !== 'auth') return '';
+  if (typeof parsed.token === 'string' && parsed.token) return parsed.token;
+  return isTrustedOrigin(req.headers.origin) ? getCookieToken(req) : '';
+};
+
 const sendJson = (ws, payload) => {
   if (ws.readyState === ws.OPEN) {
     ws.send(JSON.stringify(payload));
@@ -68,7 +93,7 @@ const expireSession = async (session) => {
   await session.save();
 };
 
-const verifyAuthMessage = async (ws, raw) => {
+const verifyAuthMessage = async (raw, req) => {
   if (typeof raw !== 'string' || raw.length > 2048) return null;
   let parsed;
   try {
@@ -76,16 +101,15 @@ const verifyAuthMessage = async (ws, raw) => {
   } catch (_) {
     return null;
   }
-  if (!parsed || parsed.type !== 'auth' || typeof parsed.token !== 'string') {
-    return null;
-  }
-  const decoded = jwt.verify(parsed.token, config.jwtSecret);
+  const token = resolveAuthToken(parsed, req);
+  if (!token) return null;
+  const decoded = jwt.verify(token, config.jwtSecret);
   const user = await User.findById(decoded.id).select('+role active');
   if (!user || user.active === false) return null;
   return user;
 };
 
-const handleConnection = (wss, ws) => {
+const handleConnection = (wss, ws, req) => {
   let entry = {
     ws,
     sessionId: null,
@@ -111,7 +135,7 @@ const handleConnection = (wss, ws) => {
       const text = isBinary ? null : raw.toString('utf8');
       let user;
       try {
-        user = await verifyAuthMessage(ws, text);
+        user = await verifyAuthMessage(text, req);
       } catch (_) {
         user = null;
       }
@@ -284,7 +308,7 @@ const initTerminalGateway = (httpServer) => {
         return;
       }
       wss.handleUpgrade(req, socket, head, (ws) => {
-        handleConnection(wss, ws);
+        handleConnection(wss, ws, req);
       });
       return;
     }
@@ -296,6 +320,9 @@ const initTerminalGateway = (httpServer) => {
 
 module.exports = {
   initTerminalGateway,
+  isTrustedOrigin,
+  getCookieToken,
+  resolveAuthToken,
   closeTerminalsForSession,
   terminalCount: () => {
     let total = 0;

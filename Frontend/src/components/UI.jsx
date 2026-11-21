@@ -4,8 +4,15 @@ import { useAuth } from '../auth/AuthContext'
 import { api } from '../api'
 import { LabTerminal } from './Terminal'
 
-// Staff roles used throughout the application.
-export const STAFF_ROLES = ['admin', 'manager', 'supervisor']
+// Staff roles mirror the role enum in models/User.js.
+export const STAFF_ROLES = [
+  'admin',
+  'exam_admin',
+  'question_admin',
+  'hallticket_admin',
+  'grader_admin',
+  'superadmin',
+]
 
 // Loading components
 export function Loader() {
@@ -429,14 +436,12 @@ export function RequireAuth({ children }) {
 }
 
 // Admin route guard
+// General admin pages allow admins and superadmins; specialized and superadmin-only
+// pages must use RequireRole with their own explicit policy.
+const ADMIN_PAGE_ROLES = ['admin', 'superadmin']
+
 export function RequireAdmin({ children }) {
-  const { user, loading } = useAuth()
-
-  if (loading || !user || user.role !== 'admin') {
-    return null
-  }
-
-  return children
+  return <RequireRole roles={ADMIN_PAGE_ROLES}>{children}</RequireRole>
 }
 
 // Admin tabs
@@ -449,11 +454,23 @@ export function AdminTabs({ children }) {
 }
 
 // Role-based route guard
-export function RequireRole({ role, children }) {
+export function RequireRole({ roles, children }) {
   const { user, loading } = useAuth()
 
-  if (loading || !user || user.role !== role) {
-    return null
+  if (loading) {
+    return <div className="alert alert-info" role="status">Checking access...</div>
+  }
+
+  if (!user) {
+    return <div className="alert alert-error" role="alert">Sign in is required to access this page.</div>
+  }
+
+  const validRoles = Array.isArray(roles)
+    && roles.length > 0
+    && roles.every((allowedRole) => typeof allowedRole === 'string' && allowedRole.trim().length > 0)
+
+  if (!validRoles || typeof user.role !== 'string' || !roles.includes(user.role)) {
+    return <div className="alert alert-error" role="alert">You do not have permission to access this page.</div>
   }
 
   return children
@@ -462,7 +479,11 @@ export function RequireRole({ role, children }) {
 // Role labels
 export const ROLE_LABELS = {
   admin: 'Administrator',
-  manager: 'Manager',
-  supervisor: 'Supervisor',
+  exam_admin: 'Exam Administrator',
+  question_admin: 'Question Administrator',
+  hallticket_admin: 'Hall Ticket Administrator',
+  grader_admin: 'Grading Administrator',
+  superadmin: 'Super Administrator',
   user: 'User',
+  company: 'Company',
 }

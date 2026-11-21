@@ -1,13 +1,18 @@
 const API = '/api/v1'
 
-function getToken() {
-  return localStorage.getItem('unisphere_token') || ''
+function notifyAuthenticationExpired(path, status) {
+  const publicAuthPaths = ['/auth/login', '/auth/register', '/auth/logout']
+  if (
+    status === 401
+    && !publicAuthPaths.includes(path)
+    && typeof window !== 'undefined'
+  ) {
+    window.dispatchEvent(new Event('unisphere:unauthorized'))
+  }
 }
 
 export async function request(path, options = {}) {
   const headers = { ...(options.headers || {}) }
-  const token = getToken()
-  if (token) headers.Authorization = `Bearer ${token}`
 
   let body = options.body
   if (body && !(body instanceof FormData)) {
@@ -29,6 +34,8 @@ export async function request(path, options = {}) {
     data = {}
   }
 
+  notifyAuthenticationExpired(path, res.status)
+
   if (!res.ok) {
     const message = Array.isArray(data.message)
       ? data.message.join(', ')
@@ -43,14 +50,10 @@ export async function request(path, options = {}) {
 }
 
 export async function getRaw(path) {
-  const headers = {}
-  const token = getToken()
-  if (token) headers.Authorization = `Bearer ${token}`
-
   const res = await fetch(`${API}${path}`, {
-    headers,
     credentials: 'include',
   })
+  notifyAuthenticationExpired(path, res.status)
   if (!res.ok) {
     throw new Error(`Request failed (${res.status})`)
   }
@@ -77,7 +80,7 @@ export async function getCaptcha() {
 
 export const api = {
   get: (path) => request(path),
-  post: (path, body) => request(path, { method: 'POST', body }),
+  post: (path, body, headers) => request(path, { method: 'POST', body, headers }),
   put: (path, body) => request(path, { method: 'PUT', body }),
   del: (path) => request(path, { method: 'DELETE' }),
   upload: (path, file, field = 'file') => {

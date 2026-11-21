@@ -61,8 +61,8 @@ const makeSession = async (userId, overrides = {}) => {
   });
 };
 class TerminalClient {
-  constructor() {
-    this.ws = new WebSocket(`ws://127.0.0.1:${port}/ws/terminal`);
+  constructor(options = {}) {
+    this.ws = new WebSocket(`ws://127.0.0.1:${port}/ws/terminal`, options);
     this.out = '';
     this.ok = null;
     this.closed = null;
@@ -99,9 +99,17 @@ class TerminalClient {
   }
 
   auth(tokenValue) {
+    return this.authMessage({ type: 'auth', token: tokenValue });
+  }
+
+  authCookie() {
+    return this.authMessage({ type: 'auth' });
+  }
+
+  authMessage(message) {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('auth timeout')), 20000);
-      this.ws.on('open', () => this.send({ type: 'auth', token: tokenValue }));
+      this.ws.on('open', () => this.send(message));
       const check = () => {
         if (this.ok || this.closed) {
           clearTimeout(timer);
@@ -215,6 +223,37 @@ describe('Terminal Gateway', () => {
       if (!dockerAvailable) { dockerSkip(expect.getState().currentTestName); return; }
       return fn();
     };
+
+    it('authenticates the browser terminal from the HTTP-only cookie on the configured origin', async () => {
+      const client = new TerminalClient({
+        headers: {
+          Cookie: `token=${token}`,
+          Origin: config.corsOrigin,
+        },
+      });
+
+      await client.authCookie();
+
+      expect(client.closed.reason).toBe('no_active_session');
+      await client.waitCondition(() => client.exitCode !== null, 10000, 'cookie auth rejection without a lab session');
+      client.close();
+    });
+
+    it('rejects cookie-based terminal auth from an untrusted origin', async () => {
+      const client = new TerminalClient({
+        headers: {
+          Cookie: `token=${token}`,
+          Origin: 'https://untrusted.example',
+        },
+      });
+
+      await client.authCookie();
+
+      expect(client.closed.reason).toBe('auth_failed');
+      await client.waitCondition(() => client.exitCode !== null, 10000, 'untrusted cookie origin rejection');
+      client.close();
+    });
+
     it('rejects connections that never authenticate', skipIfNoDocker(async () => {
       const client = new TerminalClient();
       await new Promise((resolve) => client.ws.once('open', resolve));

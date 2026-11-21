@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../api'
+import { useAuth } from '../../auth/AuthContext'
 import { Loader, Alert, Badge, EmptyState, AdminTabs, RequireRole } from '../../components/UI'
 
 export default function AdminGrading() {
@@ -11,6 +12,8 @@ export default function AdminGrading() {
 }
 
 function Section() {
+  const { user } = useAuth()
+  const canScore = ['grader_admin', 'superadmin'].includes(user?.role)
   const [sheets, setSheets] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -82,7 +85,7 @@ function Section() {
       </div>
       <SheetTable sheets={sheets} loading={loading} onOpen={open} />
       {detail && (
-        <SheetDetail detail={detail} marks={marks} setMarks={setMarks} feedback={feedback} setFeedback={setFeedback} onSubmit={submitScore} />
+        <SheetDetail detail={detail} marks={marks} setMarks={setMarks} feedback={feedback} setFeedback={setFeedback} onSubmit={submitScore} canScore={canScore} />
       )}
     </div>
   )
@@ -116,7 +119,7 @@ function SheetTable({ sheets, loading, onOpen }) {
   )
 }
 
-function SheetDetail({ detail, marks, setMarks, feedback, setFeedback, onSubmit }) {
+function SheetDetail({ detail, marks, setMarks, feedback, setFeedback, onSubmit, canScore }) {
   return (
     <div className="card mt">
       <div className="row-between">
@@ -139,8 +142,8 @@ function SheetDetail({ detail, marks, setMarks, feedback, setFeedback, onSubmit 
                   <td>{isMcq ? 'MCQ' : 'Descriptive'}</td>
                   <td>{q.marks ?? 1}</td>
                   <td>
-                    {isMcq ? (
-                      <span>{a.awarded ?? 0}</span>
+                    {isMcq || !canScore ? (
+                      <span>{marks[q._id] ?? a.awarded ?? 0}</span>
                     ) : (
                       <input
                         className="input"
@@ -159,7 +162,7 @@ function SheetDetail({ detail, marks, setMarks, feedback, setFeedback, onSubmit 
           </tbody>
         </table>
       </div>
-      {detail.status !== 'graded' ? (
+      {detail.status !== 'graded' && canScore ? (
         <form onSubmit={onSubmit} className="mt">
           <div className="field">
             <label>Verification Feedback</label>
@@ -167,6 +170,8 @@ function SheetDetail({ detail, marks, setMarks, feedback, setFeedback, onSubmit 
           </div>
           <button type="submit" className="btn btn-primary mt">Publish Verified Result</button>
         </form>
+      ) : detail.status !== 'graded' ? (
+        <p className="muted mt-sm">Scoring is restricted to grader administrators and superadmins.</p>
       ) : (
         <p className="muted mt-sm">This sheet has been graded. Manual marks: {detail.manualMarks}. Total: {detail.totalMarks}.</p>
       )}

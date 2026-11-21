@@ -1,304 +1,207 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useHashLocation, navigate } from '../router'
 import { useAuth } from '../auth/AuthContext'
 import { STAFF_ROLES } from './UI'
 import ThemeToggle from './ui/ThemeToggle'
 
-function NavLink({ to, children, className = '', onClick }) {
-  const path = useHashLocation()
-  const active =
-    path === to || (to !== '/' && path.startsWith(`${to}/`))
+function getNavigationGroups(user) {
+  const isStaff = Boolean(user && STAFF_ROLES.includes(user.role))
 
-  return (
-    <a
-      href={`#${to}`}
-      className={`${className} ${active ? 'active' : ''}`}
-      onClick={onClick}
-    >
-      {children}
-    </a>
-  )
+  const groups = [
+    { label: 'Overview', items: [{ label: 'Dashboard', to: '/' }] },
+    { label: 'Learn', items: [{ label: 'Courses', to: '/courses' }, { label: 'Learning Paths', to: '/learn' }, { label: 'My Learning', to: '/courses' }] },
+    { label: 'Practice', items: [{ label: 'Code Lab', to: '/code' }, { label: 'Challenges', to: '/challenges' }, { label: 'Projects', to: '/projects' }] },
+    { label: 'Assessments', items: [{ label: 'Exams', to: '/exams' }, { label: 'Results', to: '/results' }, { label: 'Certificates', to: '/results', disabled: true }] },
+    { label: 'Career', items: [{ label: 'Jobs', to: '/jobs' }, { label: 'Internships', to: '/internships' }, { label: 'Applications', to: '/applications' }, { label: 'Portfolio', to: '/portfolio' }] },
+    { label: 'Community', items: [{ label: 'Feed', to: '/community' }, { label: 'Groups', to: '/community', disabled: true }] },
+    { label: 'Communication', items: [{ label: 'Messages', to: '/messages' }] },
+    { label: 'AI', items: [{ label: 'AI Assistant', to: '/ai', disabled: true }] },
+    { label: 'Account', items: [{ label: 'Profile', to: '/profile' }, { label: 'Settings', to: '/profile', disabled: true }] },
+  ]
+
+  if (isStaff) {
+    groups.push({ label: 'Administration', items: [{ label: 'Admin Workspace', to: '/admin' }] })
+  }
+
+  return groups
 }
 
-function Dropdown({ label, children }) {
-  const [open, setOpen] = useState(false)
+export function AppSidebar({ collapsed = false }) {
+  const { user } = useAuth()
+  const path = useHashLocation()
+  const groups = useMemo(() => getNavigationGroups(user), [user])
 
   return (
-    <div
-      className="dropdown"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-    >
-      <button
-        type="button"
-        className="dropdown-toggle"
-        onClick={() => setOpen((previous) => !previous)}
-        aria-expanded={open}
-      >
-        {label}
-        <svg
-          width="10"
-          height="10"
-          viewBox="0 0 10 10"
-          fill="currentColor"
-          style={{ marginLeft: 4, opacity: 0.6 }}
-        >
-          <path
-            d="M2 3.5L5 6.5L8 3.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            fill="none"
-          />
-        </svg>
-      </button>
+    <aside className={`app-sidebar ${collapsed ? 'is-collapsed' : ''}`} aria-label="Primary navigation">
+      <nav className="sidebar-nav" aria-label="Sidebar navigation">
+        <div className="sidebar-brand">
+          <span className="brand-mark">U</span>
+          {!collapsed && (
+            <div>
+              <span className="brand-name">UniSphere</span>
+              <small>{user ? user.role || 'Student' : 'Guest'}</small>
+            </div>
+          )}
+        </div>
 
-      {open && <div className="dropdown-menu">{children}</div>}
-    </div>
+        {groups.map((group) => (
+          <div key={group.label} className="sidebar-group">
+            {!collapsed && <div className="sidebar-group__label">{group.label}</div>}
+            <div className="sidebar-group__items">
+              {group.items.map((item) => {
+                const active = Boolean(item.to) && (path === item.to.replace(/\/$/, '') || path.startsWith(`${item.to.replace(/\/$/, '')}/`))
+                const itemClassName = `sidebar-link ${active ? 'is-active' : ''} ${item.disabled ? 'is-placeholder' : ''}`
+
+                if (item.disabled) {
+                  return (
+                    <button key={item.label} type="button" className={itemClassName} disabled aria-disabled="true">
+                      {!collapsed && <span>{item.label}</span>}
+                      {!collapsed && <span className="sidebar-link__meta">Soon</span>}
+                    </button>
+                  )
+                }
+
+                return (
+                  <a key={item.label} href={`#${item.to}`} className={itemClassName} aria-current={active ? 'page' : undefined}>
+                    {!collapsed && <span>{item.label}</span>}
+                  </a>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+    </aside>
   )
 }
 
 export default function Navbar() {
   const { user, logout } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [search, setSearch] = useState('')
 
   const path = useHashLocation()
-  const name = user
-    ? user.fullname?.firstname || user.email
-    : ''
-
-  const isStaff =
-    user && STAFF_ROLES.includes(user.role)
+  const name = user ? user.fullname?.firstname || user.email : ''
+  const isStaff = user && STAFF_ROLES.includes(user.role)
 
   const closeMobileMenu = () => setMobileOpen(false)
 
   const handleLogout = async () => {
     try {
       await logout()
+    } catch {
+      console.error('Unable to complete server logout request')
     } finally {
       closeMobileMenu()
+      setProfileOpen(false)
       navigate('/')
     }
   }
 
   return (
     <>
-      <nav className="navbar bg-surface surface-variant">
-        <div className="container nav-inner max-w-7xl mx-auto">
-
-          {/* Brand */}
-          <a href="#/" className="brand">
-            <span className="mark">U</span> UniSphere
-          </a>
-
-          {/* Mobile menu toggle */}
-          <button
-            type="button"
-            className="nav-mobile-toggle"
-            onClick={() => setMobileOpen((previous) => !previous)}
-            aria-label="Toggle menu"
-            aria-expanded={mobileOpen}
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              {mobileOpen ? (
-                <>
-                  <path d="M18 6L6 18" />
-                  <path d="M6 6l12 12" />
-                </>
-              ) : (
-                <>
-                  <path d="M3 12h18" />
-                  <path d="M3 6h18" />
-                  <path d="M3 18h18" />
-                </>
-              )}
-            </svg>
-          </button>
-
-          {/* Desktop navigation */}
-          <div className="nav-links">
-            <Dropdown label="Learn">
-              <a href="#/courses">Courses</a>
-              <a href="#/exams">Assessments</a>
-              <a href="#/skills">Skills</a>
-            </Dropdown>
-
-            <Dropdown label="Practice">
-              <a href="#/code">Code Lab</a>
-              <a href="#/projects">Projects</a>
-              <a href="#/challenges">Challenges</a>
-            </Dropdown>
-
-            <Dropdown label="Career">
-              <a href="#/jobs">Jobs</a>
-              <a href="#/internships">Internships</a>
-            </Dropdown>
-
-            <a href="#/community">Community</a>
-            <a href="#/office">Office</a>
-            <a href="#/database">Database</a>
-            <a href="#/api-tools">API Tools</a>
-            <a href="#/careers">Careers</a>
-            <a href="#/leaderboard">Leaderboard</a>
-
-            {isStaff && (
-              <a href="#/admin">Workspace</a>
-            )}
+      <header className="topbar">
+        <div className="container topbar-inner">
+          <div className="topbar-left">
+            <button type="button" className="topbar-toggle" aria-label="Toggle sidebar" onClick={() => setSidebarCollapsed((value) => !value)}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M3 6h18M3 12h18M3 18h18" />
+              </svg>
+            </button>
+            <a href="#/" className="brand" aria-label="UniSphere home">
+              <span className="mark">U</span>
+              <span className="brand-text">UniSphere</span>
+            </a>
           </div>
 
-          {/* Right-side actions */}
-          <div className="nav-right">
+          <div className="topbar-search" role="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label="Search UniSphere" />
+          </div>
+
+          <div className="topbar-actions">
+            <a href="#/notifications" className={`topbar-icon ${path === 'notifications' ? 'is-active' : ''}`} aria-label="Notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5" />
+                <path d="M10 21a2 2 0 004 0" />
+              </svg>
+              <span className="notification-dot" aria-hidden="true" />
+            </a>
+
             <ThemeToggle />
 
             {user ? (
-              <>
-                <NavLink
-                  to="/achievements"
-                  className="nav-link-icon"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M6 9H4.5a2.5 2.5 0 010-5H6" />
-                    <path d="M18 9h1.5a2.5 2.5 0 000-5H18" />
-                    <path d="M4 22h16" />
-                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-                    <path d="M18 2H6v7a6 6 0 0012 0V2z" />
-                  </svg>
-                </NavLink>
-
-                <NavLink
-                  to="/profile"
-                  className="username-link"
-                >
-                  {name}
-                </NavLink>
-
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={handleLogout}
-                >
-                  Logout
+              <div className="profile-menu">
+                <button type="button" className="profile-button" aria-label="User menu" aria-expanded={profileOpen} onClick={() => setProfileOpen((value) => !value)}>
+                  <span className="avatar avatar--sm">{(name || 'U').slice(0, 1).toUpperCase()}</span>
+                  <span>{name}</span>
                 </button>
-              </>
+                {profileOpen && (
+                  <div className="profile-menu__panel">
+                    <a href="#/profile" onClick={() => setProfileOpen(false)}>Profile</a>
+                    <a href="#/portfolio" onClick={() => setProfileOpen(false)}>Portfolio</a>
+                    <a href="#/notifications" onClick={() => setProfileOpen(false)}>Notifications</a>
+                    <button type="button" className="profile-menu__logout" onClick={handleLogout}>Logout</button>
+                  </div>
+                )}
+              </div>
             ) : (
-              <>
-                <NavLink to="/login">Login</NavLink>
-
-                <NavLink
-                  to="/register"
-                  className="btn btn-primary btn-sm"
-                >
-                  Register
-                </NavLink>
-              </>
+              <div className="auth-actions">
+                <a href="#/login" className="btn btn-ghost btn-sm">Login</a>
+                <a href="#/register" className="btn btn-primary btn-sm">Register</a>
+              </div>
             )}
           </div>
-        </div>
-      </nav>
 
-      {/* Mobile expanded menu */}
-      {mobileOpen && (
-        <div className="nav-mobile-menu">
-          <a href="#/courses" onClick={closeMobileMenu}>Courses</a>
-          <a href="#/exams" onClick={closeMobileMenu}>Assessments</a>
-          <a href="#/skills" onClick={closeMobileMenu}>Skills</a>
-          <a href="#/code" onClick={closeMobileMenu}>Code Lab</a>
-          <a href="#/projects" onClick={closeMobileMenu}>Projects</a>
-          <a href="#/challenges" onClick={closeMobileMenu}>Challenges</a>
-          <a href="#/jobs" onClick={closeMobileMenu}>Jobs</a>
-          <a href="#/internships" onClick={closeMobileMenu}>Internships</a>
-          <a href="#/community" onClick={closeMobileMenu}>Community</a>
-          <a href="#/office" onClick={closeMobileMenu}>Office</a>
-          <a href="#/database" onClick={closeMobileMenu}>Database</a>
-          <a href="#/api-tools" onClick={closeMobileMenu}>API Tools</a>
-          <a href="#/careers" onClick={closeMobileMenu}>Careers</a>
-          <a href="#/leaderboard" onClick={closeMobileMenu}>Leaderboard</a>
+          <button type="button" className="nav-mobile-toggle" aria-label="Toggle mobile menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen((value) => !value)}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              {mobileOpen ? <><path d="M18 6L6 18" /><path d="M6 6l12 12" /></> : <><path d="M3 12h18" /><path d="M3 6h18" /><path d="M3 18h18" /></>}
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div className="workspace-shell">
+        <AppSidebar collapsed={sidebarCollapsed} />
+      </div>
+
+      <div className={`sidebar-backdrop ${mobileOpen ? 'is-visible' : ''}`} aria-hidden="true" onClick={closeMobileMenu} />
+
+      <div className={`mobile-nav-panel ${mobileOpen ? 'is-open' : ''}`} aria-label="Mobile navigation panel">
+        <div className="mobile-nav-panel__header">
+          <span>Navigation</span>
+          <button type="button" className="topbar-toggle" aria-label="Close navigation" onClick={closeMobileMenu}>×</button>
+        </div>
+
+        <nav className="mobile-nav-panel__content">
+          {getNavigationGroups(user).map((group) => (
+            <div key={group.label} className="mobile-nav-panel__group">
+              <div className="sidebar-group__label">{group.label}</div>
+              {group.items.map((item) => {
+                if (item.disabled) {
+                  return <button key={item.label} type="button" className="sidebar-link is-placeholder" disabled aria-disabled="true">{item.label}</button>
+                }
+                return (
+                  <a key={item.label} href={`#${item.to}`} className="sidebar-link" onClick={closeMobileMenu}>
+                    {item.label}
+                  </a>
+                )
+              })}
+            </div>
+          ))}
 
           {isStaff && (
-            <a href="#/admin" onClick={closeMobileMenu}>
-              Workspace
-            </a>
+            <div className="mobile-nav-panel__group">
+              <div className="sidebar-group__label">Admin</div>
+              <a href="#/admin" className="sidebar-link" onClick={closeMobileMenu}>Admin Workspace</a>
+            </div>
           )}
-
-          {user ? (
-            <>
-              <a href="#/profile" onClick={closeMobileMenu}>Profile</a>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={handleLogout}
-              >
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <a href="#/login" onClick={closeMobileMenu}>Login</a>
-              <a href="#/register" onClick={closeMobileMenu}>Register</a>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* Mobile bottom navigation */}
-      <div className="mobile-nav">
-        <a
-          href="#/"
-          className={path === '/' ? 'active' : ''}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-          </svg>
-          Home
-        </a>
-
-        <a href="#/courses">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z" />
-            <path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z" />
-          </svg>
-          Learn
-        </a>
-
-        <a href="#/code">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
-          </svg>
-          Code
-        </a>
-
-        <a href="#/projects">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
-          </svg>
-          Build
-        </a>
-
-        <a href={user ? '#/profile' : '#/login'}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-          {user ? 'Profile' : 'Login'}
-        </a>
+        </nav>
       </div>
     </>
   )

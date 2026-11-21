@@ -26,7 +26,7 @@ router.post('/register', registerValidator, validateRequest, register);
 router.post('/login', loginValidator, validateRequest, login);
 
 // Auth (private)
-router.post('/logout', authenticate, logout);
+router.post('/logout', logout);
 router.get('/me', authenticate, getMe);
 router.put(
   '/profile',
