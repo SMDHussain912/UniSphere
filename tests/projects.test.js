@@ -4,7 +4,6 @@ const app = require('../app');
 const User = require('../models/User');
 const Project = require('../models/Project');
 const ProjectSubmission = require('../models/ProjectSubmission');
-const dockerRunner = require('../utils/dockerRunner');
 const { generateToken } = require('../utils/generateToken');
 
 jest.setTimeout(300000);
@@ -15,7 +14,6 @@ const MONGO_URL =
 let token;
 let userId;
 let projectId;
-let dockerAvailable = false;
 
 const createUser = (firstname, phone) =>
   User.create({
@@ -34,7 +32,6 @@ beforeAll(async () => {
   await Promise.all(
     [User, Project, ProjectSubmission].map((model) => model.init())
   );
-  dockerAvailable = await dockerRunner.isDockerAvailable();
 });
 
 afterAll(async () => {
@@ -136,8 +133,7 @@ describe('Projects', () => {
 });
 
 describe('Submissions', () => {
-  it('submits a project (docker available)', async () => {
-    if (!dockerAvailable) return;
+  it('submits a project', async () => {
     const res = await request(app)
       .post(`/api/v1/projects/${projectId}/submit`)
       .set('Authorization', `Bearer ${token}`)
@@ -147,7 +143,6 @@ describe('Submissions', () => {
   });
 
   it('runs tests on a submission', async () => {
-    if (!dockerAvailable) return;
     const created = await request(app)
       .post(`/api/v1/projects/${projectId}/submit`)
       .set('Authorization', `Bearer ${token}`)
@@ -158,8 +153,22 @@ describe('Submissions', () => {
       .post(`/api/v1/projects/submissions/${id}/test`)
       .set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
-    expect(res.body.data).toHaveProperty('passed');
-    expect(res.body.data).toHaveProperty('score');
+    expect(res.body.data).toMatchObject({ passed: true, score: 50 });
+    const replay = await request(app)
+      .post(`/api/v1/projects/submissions/${id}/test`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(replay.status).toBe(409);
+  });
+
+  it('does not award points for output printed before an exception', async () => {
+    const created = await request(app)
+      .post(`/api/v1/projects/${projectId}/submit`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ code: 'console.log("Hello"); throw new Error("failed")' });
+    const res = await request(app)
+      .post(`/api/v1/projects/submissions/${created.body.data._id}/test`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(res.body.data).toMatchObject({ passed: false, score: 0 });
   });
 
   it('requires auth for submission', async () => {

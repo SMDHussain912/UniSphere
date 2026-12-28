@@ -1,2 +1,5 @@
 node_modules
 .env
+/native/rank
+/native/rank.exe
+/uploads/

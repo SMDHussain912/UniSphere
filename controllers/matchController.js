@@ -1,3 +1,4 @@
+const { rankCandidates } = require('../utils/rankCandidates');
 const Job = require('../models/Jobs');
 const JobRequirement = require('../models/JobRequirement');
 const UserSkill = require('../models/UserSkill');
@@ -38,9 +39,10 @@ const getMatchForJob = asyncHandler(async (req, res) => {
   const requirements = await JobRequirement.find({ jobId: job._id });
   const userSkills = await UserSkill.find({ userId: req.user.id }).select('skillKey level');
   const match = calculateMatch(userSkills, requirements);
-  const gapRecommendations = await Promise.all(match.gaps.map(async (gap) => {
-    const enrollments = await CourseProgress.find({ userId: req.user.id }).distinct('courseSlug');
-    return { ...gap, recommendedAction: `Improve ${gap.skillKey} from ${gap.actual}% to ${gap.minimumLevel}%`, currentEnrollments: enrollments.length };
+  const enrollments = await CourseProgress.find({ userId: req.user.id }).distinct('courseSlug');
+  const gapRecommendations = match.gaps.map(gap => ({
+    ...gap, recommendedAction: `Improve ${gap.skillKey} from ${gap.actual}% to ${gap.required}%`,
+    currentEnrollments: enrollments.length,
   }));
   return success(res, {
     data: {
@@ -57,8 +59,15 @@ const getMatchForJob = asyncHandler(async (req, res) => {
 const getAllMatches = asyncHandler(async (req, res) => {
   const jobs = await Job.find({ status: 'Active' });
   const userSkills = await UserSkill.find({ userId: req.user.id }).select('skillKey level');
-  const results = await Promise.all(jobs.map(async (job) => {
-    const requirements = await JobRequirement.find({ jobId: job._id });
+  const all = await JobRequirement.find({ jobId: { $in: jobs.map(job => job._id) } }).lean();
+  const byJob = new Map();
+  for (const requirement of all) {
+    const id = String(requirement.jobId);
+    if (!byJob.has(id)) byJob.set(id, []);
+    byJob.get(id).push(requirement);
+  }
+  const results = jobs.map(job => {
+    const requirements = byJob.get(String(job._id)) || [];
     const match = calculateMatch(userSkills, requirements);
     return {
       job: { id: job._id, title: job.title, organization: job.organization, location: job.location, salary: job.salary, employmentType: job.employmentType },
@@ -66,7 +75,7 @@ const getAllMatches = asyncHandler(async (req, res) => {
       gapCount: match.gaps.length,
       topGap: match.gaps.length > 0 ? match.gaps[0] : null,
     };
-  }));
+  });
   results.sort((a, b) => b.matchPercentage - a.matchPercentage);
   return success(res, { data: { matches: results }, message: 'All job matches retrieved successfully.' });
 });
@@ -76,19 +85,14 @@ const getCandidatesForJob = asyncHandler(async (req, res) => {
   if (!job) return res.status(404).json({ status: 'error', message: 'Job not found' });
   const requirements = await JobRequirement.find({ jobId: job._id });
   if (requirements.length === 0) return success(res, { data: { candidates: [] }, message: 'No requirements set for this job.' });
-  const userSkills = await UserSkill.find().select('userId skillKey level');
+  const userSkills = await UserSkill.find().select('userId skillKey level').lean();
   const userMap = new Map();
   userSkills.forEach((us) => {
     if (!userMap.has(us.userId.toString())) userMap.set(us.userId.toString(), []);
     userMap.get(us.userId.toString()).push({ skillKey: us.skillKey, level: us.level });
   });
-  const candidates = [];
-  userMap.forEach((skills, userId) => {
-    const match = calculateMatch(skills, requirements);
-    candidates.push({ userId, matchPercentage: match.percentage, gapCount: match.gaps.length });
-  });
-  candidates.sort((a, b) => b.matchPercentage - a.matchPercentage);
-  return success(res, { data: { job: { id: job._id, title: job.title }, candidates: candidates.slice(0, 50) }, message: 'Candidates ranked successfully.' });
+  const candidates = await rankCandidates(userMap, requirements, calculateMatch);
+  return success(res, { data: { job: { id: job._id, title: job.title }, candidates }, message: 'Candidates ranked successfully.' });
 });
 
 const addRequirement = asyncHandler(async (req, res, next) => {

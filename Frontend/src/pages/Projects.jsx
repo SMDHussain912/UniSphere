@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ArrowRight, Braces, Layers3 } from 'lucide-react'
 import { api } from '../api'
 import { Loader, Alert, Badge, EmptyState, Pagination } from '../components/UI'
 
@@ -22,46 +23,53 @@ export default function Projects() {
     if (query.q) params.set('q', query.q)
     if (query.difficulty && query.difficulty !== 'all') params.set('difficulty', query.difficulty)
     if (query.skillKey) params.set('skillKey', query.skillKey)
+    let live = true
     api
       .get(`/projects?${params.toString()}`)
       .then((res) => {
+        if (!live) return
         setProjects(res.data.projects || [])
         setTotalPages(res.data.pagination?.totalPages || 1)
       })
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false))
+      .catch((e) => { if (live) setError(e.message) })
+      .finally(() => { if (live) setLoading(false) })
+    return () => { live = false }
   }, [page, query])
 
   const apply = (e) => {
     e.preventDefault()
+    setLoading(true)
+    setError('')
     setPage(1)
     setQuery({ q, difficulty, skillKey })
   }
 
   return (
-    <div>
-      <h2 className="heading">Build Something</h2>
-      <p className="sub">Build real projects that prove what you can do and earn verified skill evidence.</p>
+    <div className="uni uni-projects">
+      <div className="uni-kicker"><Layers3 size={16}/> Hands-on practice</div>
+      <h1>Projects</h1>
+      <p className="sub">Choose a brief, write your solution and check the output.</p>
       <form className="toolbar" onSubmit={apply}>
-        <input className="input" placeholder="Search projects..." value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="select" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+        <input className="input" aria-label="Project title" placeholder="Search projects" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className="select" aria-label="Difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
           <option value="all">All Levels</option>
           {DIFFICULTIES.map((d) => (
             <option key={d} value={d}>{d.charAt(0).toUpperCase() + d.slice(1)}</option>
           ))}
         </select>
-        <input className="input" placeholder="Skill (e.g. python)" value={skillKey} onChange={(e) => setSkillKey(e.target.value)} />
-        <button className="btn btn-primary">Search</button>
+        <input className="input" aria-label="Skill" placeholder="Skill, e.g. JavaScript" value={skillKey} onChange={(e) => setSkillKey(e.target.value)} />
+        <button className="uni-btn">Search</button>
       </form>
       <Alert>{error}</Alert>
       {loading ? (
         <Loader />
       ) : projects.length === 0 ? (
-        <EmptyState text="No projects match your filters." />
+        <EmptyState label="No projects match your filters." />
       ) : (
         <div className="grid">
           {projects.map((p) => (
-            <div className="card" key={p._id}>
+            <div className="uni-panel" key={p._id}>
+              <Braces className="uni-project-icon" size={44}/>
               <div className="row-between">
                 <h3 className="card-title">{p.title}</h3>
                 <Badge kind={kindFor(p.difficulty)}>{p.difficulty}</Badge>
@@ -76,7 +84,7 @@ export default function Projects() {
                 {p.totalPoints} points &nbsp;•&nbsp; ~{p.estimatedHours}h estimated
               </p>
               <div className="mt">
-                <a href={`#/projects/${p.slug}`} className="btn btn-primary btn-sm">Start Project</a>
+                <a href={`#/projects/${p.slug}`} className="uni-link">Start project <ArrowRight size={17}/></a>
               </div>
             </div>
           ))}

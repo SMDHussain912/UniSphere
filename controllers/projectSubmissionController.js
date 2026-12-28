@@ -1,7 +1,7 @@
 const Project = require('../models/Project');
 const ProjectSubmission = require('../models/ProjectSubmission');
 const UserSkill = require('../models/UserSkill');
-const dockerRunner = require('../utils/dockerRunner');
+const runner = require('../utils/labRunner');
 const { awardPoints } = require('../utils/points');
 const { awardXp, awardXpBySkill, checkAchievements } = require('./gamificationController');
 const AppError = require('../utils/AppError');
@@ -58,40 +58,36 @@ const runTests = asyncHandler(async (req, res, next) => {
   if (!submission) {
     return next(new AppError('Submission not found', 404));
   }
+  if (submission.status !== 'submitted') {
+    return next(new AppError('This submission has already been tested. Submit a new solution to try again.', 409));
+  }
   const project = await Project.findById(submission.projectId);
   if (!project) {
     return next(new AppError('Project not found', 404));
   }
-  submission.status = 'testing';
-  await submission.save();
+  const result = submission.code && project.testCriteria.some(test => test.command)
+    ? await runner.runCode({ language: 'javascript', code: submission.code }, req.user.id)
+    : null;
   const results = [];
   let totalScore = 0;
   for (const criteria of project.testCriteria) {
-    let passed = false;
-    let output = '';
-    let points = 0;
-    try {
-      if (submission.code && criteria.command) {
-        const result = await dockerRunner.runCode({ language: 'javascript', code: submission.code });
-        output = result.output || '';
-        if (criteria.expectedOutput) {
-          passed = output.includes(criteria.expectedOutput);
-        } else {
-          passed = output.length > 0 && !output.toLowerCase().includes('error');
-        }
-        if (passed) points = criteria.points || 0;
-      }
-    } catch (_) {
-      output = 'Test execution failed';
-    }
+    const output = result && criteria.command ? [result.output, result.error].filter(Boolean).join('\n') : '';
+    const passed = Boolean(result?.exitCode === 0 && criteria.command && (criteria.expectedOutput
+      ? output.includes(criteria.expectedOutput)
+      : output.length > 0 && !output.toLowerCase().includes('error')));
+    const points = passed ? criteria.points || 0 : 0;
     results.push({ name: criteria.name, passed, output, points });
     totalScore += points;
   }
   submission.testResults = results;
   submission.score = totalScore;
-  submission.status = totalScore >= project.totalPoints * 0.6 ? 'passed' : 'failed';
+  submission.status = result?.exitCode === 0 && totalScore >= project.totalPoints * 0.6 ? 'passed' : 'failed';
   submission.testedAt = new Date();
-  await submission.save();
+  const updated = await ProjectSubmission.updateOne(
+    { _id: submission._id, status: 'submitted' },
+    { testResults: results, score: totalScore, status: submission.status, testedAt: submission.testedAt }
+  );
+  if (!updated.modifiedCount) return next(new AppError('This submission has already been tested.', 409));
   if (submission.status === 'passed') {
     for (const skillKey of project.skillKeys) {
       let userSkill = await UserSkill.findOne({ userId: req.user.id, skillKey });

@@ -37,6 +37,12 @@ export interface LoginResponse {
     token: string;
     user: User;
 }
+export interface LoginResult {
+    success: boolean;
+    user: User;
+    token: string;
+    message: string;
+}
 export interface RefreshTokenResponse {
     token: string;
 }
@@ -44,26 +50,26 @@ export interface SessionData {
     sessionId: string;
     userId: string;
     expiresAt: string;
-    terminalCount: number;
 }
-export interface TerminalInfo {
-    execId: string;
-    wsUrl: string;
-    workspacePath: string;
-    sessionId: string;
+export type LabLanguage = 'javascript' | 'python' | 'sql' | 'c' | 'cpp' | 'ruby';
+export interface LabRun {
+    language: LabLanguage;
+    code: string;
+    input?: string;
 }
-export interface TerminalResize {
-    width: number;
-    height: number;
-    timestamp: number;
+export interface LabResult {
+    language: LabLanguage;
+    output: string;
+    error: string;
+    exitCode: number;
 }
 export interface LabSessionInfo {
-    sessionId: string;
-    containerId: string;
-    port: number;
-    url: string;
+    _id: string;
     userId: string;
+    sessionType: 'practice';
+    url: string;
     status: 'active' | 'stopped' | 'expired';
+    expiresAt: string;
 }
 export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 export interface EndpointDefinition {
@@ -84,19 +90,12 @@ export declare const AUTH_ENDPOINTS: {
     readonly ME: '/api/v1/auth/me';
     readonly REFRESH: '/api/v1/auth/refresh';
 };
-export declare const TERMINAL_ENDPOINTS: {
-    readonly CREATE: '/api/v1/terminals/create';
-    readonly INPUT: '/api/v1/terminals/input';
-    readonly RESIZE: '/api/v1/terminals/resize';
-    readonly STOP: '/api/v1/terminals/stop';
-    readonly COUNT: '/api/v1/terminals/count';
-};
 export declare const LAB_ENDPOINTS: {
-    readonly CREATE_SESSION: '/api/v1/labs/sessions';
-    readonly STOP_SESSION: '/api/v1/labs/sessions/:sessionId';
-    readonly GET_SESSION: '/api/v1/labs/sessions/:sessionId';
-    readonly LIST_SESSIONS: '/api/v1/labs/sessions';
+    readonly RUN: '/api/v1/code/run';
+    readonly CREATE_SESSION: '/api/v1/lab';
+    readonly STOP_SESSION: '/api/v1/lab/:sessionId/stop';
+    readonly ACTIVE_SESSION: '/api/v1/lab/active';
+    readonly LIST_SESSIONS: '/api/v1/lab';
 };
 export type AuthEndpoint = typeof AUTH_ENDPOINTS[keyof typeof AUTH_ENDPOINTS];
-export type TerminalEndpoint = typeof TERMINAL_ENDPOINTS[keyof typeof TERMINAL_ENDPOINTS];
 export type LabEndpoint = typeof LAB_ENDPOINTS[keyof typeof LAB_ENDPOINTS];

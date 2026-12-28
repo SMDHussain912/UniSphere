@@ -35,7 +35,7 @@ export default function Register() {
     <div className="auth-wrap">
       <div className="card auth-card">
         <h2 className="heading">Create Account</h2>
-        <p className="muted">Register to start applying for exams and jobs at UniSphere.</p>
+        <p className="muted">Save lessons, run code and track your progress.</p>
         <Alert>{error}</Alert>
         <form className="form mt" onSubmit={submit}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>

@@ -1,12 +1,8 @@
 const config = require('../config/env');
 const LabSession = require('../models/LabSession');
-const dockerRunner = require('../utils/dockerRunner');
-const { closeTerminalsForSession } = require('../utils/terminalGateway');
 const AppError = require('../utils/AppError');
 const { success } = require('../utils/apiResponse');
 const asyncHandler = require('../middlewares/asyncHandler');
-
-const SESSION_TYPES = ['code-server', 'desktop'];
 
 const getMySessions = asyncHandler(async (req, res) => {
   const sessions = await LabSession.find({ userId: req.user.id }).sort({ createdAt: -1 });
@@ -26,10 +22,7 @@ const createSession = asyncHandler(async (req, res, next) => {
     return next(new AppError('Lab is currently disabled', 503));
   }
 
-  const sessionType = req.body.sessionType || 'code-server';
-  if (!SESSION_TYPES.includes(sessionType)) {
-    return next(new AppError('Invalid session type. Must be code-server or desktop.', 400));
-  }
+  const sessionType = req.body.sessionType || 'practice';
 
   const activeCount = await LabSession.countDocuments({
     userId: req.user.id,
@@ -49,23 +42,12 @@ const createSession = asyncHandler(async (req, res, next) => {
     return next(new AppError('All lab sessions are in use. Try again shortly.', 429));
   }
 
-  if (!(await dockerRunner.isDockerAvailable())) {
-    return next(new AppError('Lab infrastructure is unavailable', 503));
-  }
-
-  const { containerId, port, url } = await dockerRunner.createLabSession({
-    userId: req.user.id,
-    sessionType,
-  });
-
   const expiresAt = new Date(Date.now() + config.labSessionTtlMinutes * 60 * 1000);
 
   const session = await LabSession.create({
     userId: req.user.id,
     sessionType,
-    containerId,
-    port,
-    url,
+    url: '/#/code',
     status: LabSession.STATUS_ACTIVE,
     expiresAt,
   });
@@ -87,11 +69,6 @@ const stopSession = asyncHandler(async (req, res, next) => {
     return next(new AppError('Active session not found', 404));
   }
 
-  if (session.containerId) {
-    await dockerRunner.stopLabSession(session.containerId);
-  }
-  closeTerminalsForSession(String(session._id));
-
   session.status = LabSession.STATUS_STOPPED;
   session.stoppedAt = new Date();
   await session.save();
@@ -100,20 +77,11 @@ const stopSession = asyncHandler(async (req, res, next) => {
 });
 
 const cleanupExpiredSessions = async () => {
-  const expired = await LabSession.find({
+  const expired = await LabSession.updateMany({
     status: LabSession.STATUS_ACTIVE,
     expiresAt: { $lt: new Date() },
-  });
-  for (const session of expired) {
-    if (session.containerId) {
-      await dockerRunner.stopLabSession(session.containerId);
-    }
-    closeTerminalsForSession(String(session._id));
-    session.status = LabSession.STATUS_EXPIRED;
-    session.stoppedAt = new Date();
-    await session.save();
-  }
-  return expired.length;
+  }, { status: LabSession.STATUS_EXPIRED, stoppedAt: new Date() });
+  return expired.modifiedCount;
 };
 
 module.exports = {

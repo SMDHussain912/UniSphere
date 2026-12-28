@@ -2,7 +2,6 @@ import { cloneElement, isValidElement, useCallback, useEffect, useId, useState }
 import { useHashLocation } from '../router'
 import { useAuth } from '../auth/AuthContext'
 import { api } from '../api'
-import { LabTerminal } from './Terminal'
 
 // Staff roles mirror the role enum in models/User.js.
 export const STAFF_ROLES = [
@@ -94,12 +93,6 @@ export function Editor({ code, onChange, language }) {
   )
 }
 
-// Real Linux lab terminal
-export function VirtualTerminal({ onStopped }) {
-  return <LabTerminal onStopped={onStopped} />
-}
-
-// Modal
 export function Modal({ show, onClose, title, children }) {
   if (!show) return null
 

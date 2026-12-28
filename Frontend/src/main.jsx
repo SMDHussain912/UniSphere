@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/plus-jakarta-sans'
 import './index.css'
+import './studio.css'
 import App from './App.jsx'
 import { AuthProvider } from './auth/AuthContext'
 import { ThemeProvider } from './app/providers/ThemeProvider'

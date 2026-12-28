@@ -1,9 +1,28 @@
-import type { ApiResponse } from '../shared-types';
-import type { LoginCredentials, RefreshTokenResponse } from '../shared-types';
+import type { LabRun, LabResult, LabSessionInfo } from '@unisphere/shared-types';
+export interface LoginCredentials {
+    email: string;
+    password: string;
+    captcha: string;
+}
+export interface LoginResult {
+    success: boolean;
+    user: {
+        _id: string;
+        fullname: {
+            firstname: string;
+            lastname?: string;
+        };
+        email: string;
+        role: string;
+        active: boolean;
+    };
+    token: string;
+    message: string;
+}
 export type RequestInit = {
     method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
     headers?: Record<string, string>;
-    body?: any;
+    body?: string;
     credentials?: 'include' | 'omit' | 'same-origin';
 };
 export interface Transport {
@@ -11,19 +30,23 @@ export interface Transport {
     onAuthFailure?: () => void;
 }
 export declare class BaseApiClient {
-    protected transport: Transport;
-    protected baseUrl: string;
     private token;
-    constructor(transport: Transport, baseUrl?: string);
+    transport: Transport;
+    baseUrl: string;
+    constructor(transportOrUrl?: Transport | string, url?: string);
     getToken(): string | null;
     setToken(token: string): void;
     clearToken(): void;
     getBaseUrl(): string;
-    protected buildUrl(endpoint: string): string;
-    protected handleResponse<T>(response: Response): Promise<ApiResponse<T>>;
-    protected refreshToken(): Promise<ApiResponse<RefreshTokenResponse>>;
-    logout(): Promise<ApiResponse<void>>;
-    get baseUrl(): string;
+    buildUrl(endpoint: string): string;
+    request<T>(path: string, body?: unknown): Promise<{
+        data: T;
+        message: string;
+    }>;
+    logout(): Promise<{
+        success: boolean;
+        message: string;
+    }>;
 }
 export declare class AuthApi {
     protected client: BaseApiClient;
@@ -35,63 +58,19 @@ export declare class AuthApi {
         message: string;
     }>;
 }
-export type { LoginCredentials };
-export interface TerminalInputParams {
-    execId: string;
-    input: string;
-}
-export interface TerminalResizeParams {
-    execId: string;
-    width: number;
-    height: number;
-}
-export interface TerminalExecResult {
-    execId: string;
-    wsUrl: string;
-}
-export declare class TerminalApi {
-    protected client: BaseApiClient;
-    constructor(client: BaseApiClient);
-    create(sessionId: string): Promise<TerminalExecResult>;
-    input(params: TerminalInputParams): Promise<{
-        success: boolean;
-        message: string;
-    }>;
-    resize(params: TerminalResizeParams): Promise<{
-        success: boolean;
-        message: string;
-    }>;
-    stop(execId: string): Promise<{
-        success: boolean;
-        message: string;
-    }>;
-    count(): Promise<{
-        success: boolean;
-        count: number;
-        message: string;
-    }>;
-}
-export { TerminalInputParams, TerminalResizeParams, TerminalExecResult };
-export interface LabSessionCreateParams {
-    userId: string;
-    sessionType: 'code-server' | 'desktop';
-}
-export interface LabSessionInfoResult {
-    sessionId: string;
-    containerId: string;
-    port: number;
-    url: string;
-    status: 'active' | 'stopped' | 'expired';
-}
+export type LabSessionCreateParams = {
+    sessionType?: 'practice';
+};
+export type LabSessionInfoResult = LabSessionInfo;
 export declare class LabApi {
     protected client: BaseApiClient;
     constructor(client: BaseApiClient);
-    create(params: LabSessionCreateParams): Promise<LabSessionInfoResult>;
-    getActive(): Promise<LabSessionInfoResult>;
-    getMySessions(): Promise<LabSessionInfoResult[]>;
+    run(params: LabRun): Promise<LabResult>;
+    create(params?: LabSessionCreateParams): Promise<LabSessionInfo>;
+    getActive(): Promise<LabSessionInfo | null>;
+    getMySessions(): Promise<LabSessionInfo[]>;
     stop(sessionId: string): Promise<{
         success: boolean;
         message: string;
     }>;
 }
-export { LabSessionCreateParams, LabSessionInfoResult };

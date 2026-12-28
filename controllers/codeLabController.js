@@ -1,63 +1,15 @@
-const config = require('../config/env');
-const dockerRunner = require('../utils/dockerRunner');
+const runner = require('../utils/labRunner');
 const Snippet = require('../models/Snippet');
 const AppError = require('../utils/AppError');
-const logger = require('../utils/logger');
 const { success } = require('../utils/apiResponse');
-const { logInfo, logError } = require('../utils/logger');
 const asyncHandler = require('../middlewares/asyncHandler');
 
-const RUN_CONCURRENT = new Map();
-const RUN_PER_USER = new Map();
-
-const runCode = asyncHandler(async (req, res, next) => {
-  if (!config.labEnabled) {
-    return next(new AppError('Lab is currently disabled', 503));
-  }
-
-  const { language, code, input } = req.body;
-  if (!code || typeof code !== 'string') {
-   // Validate code length to prevent abuse
-   if (code.length > 10000) {
-     return next(new AppError('Code too long. Maximum 10000 characters.', 400));
-   }
-    return next(new AppError('Code is required', 400));
-  }
-
-  if (RUN_CONCURRENT.size >= config.runConcurrency) {
-    return next(new AppError('Server is at capacity. Try again shortly.', 429));
-  }
-
-    const userId = req.user.id;
-
-  // Per-user concurrency limit: prevent a single user from monopolizing execution
-  const userRunCount = RUN_PER_USER.get(userId) || 0;
-  if (userRunCount >= 3) {
-    return next(new AppError('Too many concurrent code executions. Please wait for one to finish.', 429));
-  }
-  RUN_CONCURRENT.set(userId, true);
-  RUN_PER_USER.set(userId, userRunCount + 1);
-
-  try {
-    let result;
-    try {
-      result = await dockerRunner.runCode({ language, code, input });
-    } catch (err) {
-      return next(new AppError('Code execution is temporarily unavailable. Try again shortly.', 503));
-    }
-    return success(res, {
-      data: { output: result.output, language },
-      message: 'Code executed successfully.',
-    });
-    } finally {
-    RUN_CONCURRENT.delete(userId);
-    const remaining = (RUN_PER_USER.get(userId) || 1) - 1;
-    if (remaining <= 0) {
-      RUN_PER_USER.delete(userId);
-    } else {
-      RUN_PER_USER.set(userId, remaining);
-    }
-  }
+const runCode = asyncHandler(async (req, res) => {
+  const result = await runner.runCode(req.body, req.user.id);
+  return success(res, {
+    data: { ...result, language: req.body.language },
+    message: result.exitCode === 0 ? 'Program finished.' : 'Program exited with an error.',
+  });
 });
 
 const saveSnippet = asyncHandler(async (req, res) => {

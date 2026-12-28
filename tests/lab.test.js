@@ -4,7 +4,6 @@ const app = require('../app');
 const User = require('../models/User');
 const Snippet = require('../models/Snippet');
 const LabSession = require('../models/LabSession');
-const dockerRunner = require('../utils/dockerRunner');
 const { generateToken } = require('../utils/generateToken');
 
 jest.setTimeout(300000);
@@ -14,7 +13,6 @@ const MONGO_URL =
 
 let token;
 let userId;
-let dockerAvailable = false;
 
 const createUser = (firstname, phone) =>
   User.create({
@@ -34,7 +32,6 @@ beforeAll(async () => {
   await Promise.all(
     [User, Snippet, LabSession].map((model) => model.init())
   );
-  dockerAvailable = await dockerRunner.isDockerAvailable();
 }, 600000);
 
 afterAll(async () => {
@@ -133,24 +130,16 @@ describe('Code Lab — Run Code', () => {
     expect(res.status).toBe(400);
   });
 
-  it('runs JavaScript code in Docker', async () => {
-    if (!dockerAvailable) {
-      console.log('Skipping: Docker not available');
-      return;
-    }
+  it('runs JavaScript code with WebAssembly', async () => {
     const res = await request(app)
       .post('/api/v1/code/run')
       .set('Authorization', `Bearer ${token}`)
-      .send({ language: 'javascript', code: 'console.log("hello from docker")' });
+      .send({ language: 'javascript', code: 'console.log("hello from WebAssembly")' });
     expect(res.status).toBe(200);
-    expect(res.body.data.output).toContain('hello from docker');
+    expect(res.body.data.output).toContain('hello from WebAssembly');
   });
 
-  it('runs Python code in Docker', async () => {
-    if (!dockerAvailable) {
-      console.log('Skipping: Docker not available');
-      return;
-    }
+  it('runs Python code with WebAssembly', async () => {
     const res = await request(app)
       .post('/api/v1/code/run')
       .set('Authorization', `Bearer ${token}`)
@@ -175,10 +164,6 @@ describe('Lab Sessions', () => {
   });
 
   it('validates session type', async () => {
-    if (!dockerAvailable) {
-      console.log('Skipping: Docker not available');
-      return;
-    }
     const res = await request(app)
       .post('/api/v1/lab')
       .set('Authorization', `Bearer ${token}`)
@@ -186,30 +171,22 @@ describe('Lab Sessions', () => {
     expect(res.status).toBe(400);
   });
 
-  it('creates a lab session in Docker', async () => {
-    if (!dockerAvailable) {
-      console.log('Skipping: Docker not available');
-      return;
-    }
+  it('creates a lab session with WebAssembly', async () => {
     const res = await request(app)
       .post('/api/v1/lab')
       .set('Authorization', `Bearer ${token}`)
-      .send({ sessionType: 'code-server' });
+      .send({ sessionType: 'practice' });
     expect(res.status).toBe(201);
     expect(res.body.data.session.status).toBe('active');
-    expect(res.body.data.session.port).toBeGreaterThan(0);
+    expect(res.body.data.session.url).toBe('/#/code');
     expect(res.body.data.timeRemainingMinutes).toBeGreaterThan(0);
   });
 
   it('stops a lab session', async () => {
-    if (!dockerAvailable) {
-      console.log('Skipping: Docker not available');
-      return;
-    }
     const created = await request(app)
       .post('/api/v1/lab')
       .set('Authorization', `Bearer ${token}`)
-      .send({ sessionType: 'code-server' });
+      .send({ sessionType: 'practice' });
     const id = created.body.data.session._id;
 
     const res = await request(app)
@@ -220,19 +197,15 @@ describe('Lab Sessions', () => {
   });
 
   it('prevents multiple active sessions per user', async () => {
-    if (!dockerAvailable) {
-      console.log('Skipping: Docker not available');
-      return;
-    }
     await request(app)
       .post('/api/v1/lab')
       .set('Authorization', `Bearer ${token}`)
-      .send({ sessionType: 'code-server' });
+      .send({ sessionType: 'practice' });
 
     const res = await request(app)
       .post('/api/v1/lab')
       .set('Authorization', `Bearer ${token}`)
-      .send({ sessionType: 'code-server' });
+      .send({ sessionType: 'practice' });
     expect(res.status).toBe(400);
   });
 });

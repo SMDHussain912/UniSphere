@@ -1,11 +1,13 @@
 const { body, param } = require('express-validator');
 
+const { runtimes } = require('../utils/labRunner');
+
 const runCodeValidator = [
   body('language')
     .trim()
     .notEmpty()
     .withMessage('Language is required')
-    .isIn(['javascript', 'python', 'java', 'cpp', 'c', 'go', 'rust'])
+    .isIn(Object.keys(runtimes))
     .withMessage('Unsupported language'),
   body('code')
     .notEmpty()
@@ -60,8 +62,8 @@ const snippetIdValidator = [
 const sessionTypeValidator = [
   body('sessionType')
     .optional()
-    .isIn(['code-server', 'desktop'])
-    .withMessage('Session type must be code-server or desktop'),
+    .isIn(['practice'])
+    .withMessage('Session type must be practice'),
 ];
 
 const sessionIdValidator = [

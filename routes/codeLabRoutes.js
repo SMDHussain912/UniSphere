@@ -29,8 +29,8 @@ router.put('/snippets/:id', authenticate, snippetIdValidator, validateRequest, s
 router.delete('/snippets/:id', authenticate, snippetIdValidator, validateRequest, deleteSnippet);
 
 router.get('/languages', authenticate, (req, res) => {
-  const dr = require('../utils/dockerRunner');
-  res.json({ languages: Object.keys(dr.LANGUAGE_IMAGES) });
+  const dr = require('../utils/labRunner');
+  res.json({ languages: Object.keys(dr.runtimes) });
 });
 
 module.exports = router;

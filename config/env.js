@@ -30,7 +30,6 @@ module.exports = {
   labSessionTtlMinutes: parseInt(process.env.LAB_SESSION_TTL_MINUTES) || 30,
   labMemoryLimitMb: parseInt(process.env.LAB_MEMORY_LIMIT_MB) || 256,
   runTimeoutMs: parseInt(process.env.RUN_TIMEOUT_MS) || 10000,
+  compiledRunTimeoutMs: parseInt(process.env.COMPILED_RUN_TIMEOUT_MS) || 30000,
   labEnabled: process.env.LAB_ENABLED !== 'false',
-  terminalEnabled: process.env.TERMINAL_ENABLED !== 'false',
-  dockerSocket: process.env.DOCKER_HOST || undefined,
 };

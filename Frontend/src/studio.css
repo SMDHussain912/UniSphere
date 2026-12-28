@@ -1,0 +1,255 @@
+:root, :root[data-theme] {
+  --font: 'Plus Jakarta Sans Variable', sans-serif;
+  --font-body: var(--font);
+  --font-heading: var(--font);
+  --uni-purple: #6841e9;
+  --uni-link: #5734cd;
+  --uni-wash: #f0ecff;
+  --color-primary: var(--uni-purple);
+  --uni-shadow: 0 10px 26px #3023560a;
+}
+:root[data-theme=light] {
+  --color-bg: #f8f8fc;
+  --color-border: #e5e5ef;
+  --color-text: #1d1c36;
+  --color-text-secondary: #575873;
+}
+:root[data-theme=dark] {
+  --color-bg: #101021;
+  --color-surface: #1c1c32;
+  --color-text-secondary: #bec0d6;
+  --color-border: #363650;
+  --uni-wash: #302952;
+  --uni-link: #bbaaff;
+}
+:focus-visible { outline: 3px solid #9680ff; outline-offset: 3px }
+button:disabled { cursor: not-allowed; opacity: .55 }
+.uni-width,.app-main .page-container { width: min(1180px,92%); max-width: none; margin: auto; padding: 0 }
+.app-main .page-container { padding-block: 32px 60px }
+.uni-header { position: relative; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border) }
+.uni-header button,.uni button { color: inherit; font-weight: 650; font-size: inherit }
+.uni-bar,.uni-row,.uni-between,.uni-logo,.uni-tools,.uni-bar nav,.uni-bar button,.uni-link,.uni-btn,.uni-icon,.uni-kicker {
+  display: flex; align-items: center; gap: 12px;
+}
+.uni-between { justify-content: space-between; flex-wrap: wrap }
+.uni-bar { height: 76px; position: relative; font-size: 14px; font-weight: 650; gap: clamp(24px,5vw,82px) }
+.uni-logo { font-size: 23px; font-weight: 850; letter-spacing: -1.1px; gap: 8px }
+.uni-logo img { width: 40px }
+.uni-bar nav { gap: clamp(16px,2.2vw,38px); height: 100%; color: var(--color-text-secondary) }
+.uni-bar nav a { height: 100%; display: grid; place-items: center; border-bottom: 3px solid transparent; padding-top: 3px }
+.uni-bar nav button,.uni-bar .uni-account { gap: 4px }
+.uni-bar nav :is(a,button):hover,.uni-header a[aria-current],.uni-login:hover { color: var(--uni-link); border-color: var(--uni-purple) }
+.uni-tools { margin-left: auto; gap: 6px }
+.uni-login { margin: 0 14px; padding-left: 20px; border-left: 1px solid var(--border) }
+.uni-account { margin-left: 8px; max-width: 145px; overflow: hidden }
+.uni-icon { width: 39px; height: 39px; border-radius: 50%; justify-content: center; flex-shrink: 0 }
+.uni-icon svg { width: 20px; height: 20px }
+.uni-icon:hover,.uni-dropdown :is(a,button):hover,.uni-search a:hover { background: var(--uni-wash) }
+.uni .uni-btn,.uni-header .uni-btn {
+  display: inline-flex; justify-content: center; gap: 8px; background: var(--uni-purple); color: white;
+  padding: 0 19px; min-height: 44px; border-radius: 11px; font-size: 14px; font-weight: 750; transition: transform .2s, filter .2s;
+}
+.uni-btn:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.08) }
+.uni .uni-alt { color: var(--uni-link); background: var(--uni-wash) }
+.uni .uni-link { display: inline-flex; color: var(--uni-link); font-size: 14px; font-weight: 750; gap: 7px }
+.uni-link:hover { text-decoration: underline }
+.uni-bar .uni-hamburger { display: none }
+.uni-dropdown,.uni-search { background: var(--surface); border-radius: 18px; border: 1px solid var(--border); padding: 14px; box-shadow: 0 18px 45px #130b4321; color: var(--text); overflow: auto; max-height: 76dvh }
+.uni-dropdown { position: absolute; right: 0; top: 95%; display: grid; grid-template-columns: repeat(3,1fr); width: min(520px,100%) }
+.uni-dropdown.uni-small { width: 210px; grid-template-columns: 1fr }
+.uni-dropdown :is(a,button),.uni-search a { padding: 10px 12px; border-radius: 8px }
+.uni-search { margin: 10vh auto; width: min(480px,94vw) }
+.uni-search::backdrop { background: #120d31a6 }
+.uni-search .uni-row { padding: 8px 10px; border-bottom: 1px solid var(--border); margin-bottom: 5px }
+.uni-search a { display: block; font-size: 15px }
+.uni-search input,.uni-filters input { background: none; border: none; font: inherit; outline: none; width: 100%; color: inherit }
+.uni-footer { border-top: 1px solid var(--border); margin: 0; background: var(--surface); color: var(--color-text-secondary); font-size: 14px }
+.uni-footer strong { margin-right: auto }
+.uni-footer .uni-row { gap: 22px; flex-wrap: wrap }
+.uni h1,.uni h2,.uni h3 { font-weight: 800; letter-spacing: -.04em }
+.uni h1 { margin-block: 10px 20px; font-size: clamp(32px,4vw,44px) }
+.uni h2 { font-size: clamp(24px,2.4vw,30px) }
+.uni p { color: var(--color-text-secondary); line-height: 1.75 }
+.uni-hero {
+  isolation: isolate; position: relative; overflow: hidden; border-radius: 28px;
+  background: radial-gradient(ellipse 48% 118% at 76% 66%,#885dff 0%,#5635c0 50%,transparent 100%),linear-gradient(112deg,#201445,#382286 72%,#4b2bab);
+  color: white; padding: clamp(32px,3.3vw,52px) 5%;
+}
+.uni-hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(#ffffff3d 1px,transparent 1px) 0 0/24px 24px; mask-image: linear-gradient(to right,transparent 24%,black) }
+.uni-hero img { position: absolute; z-index: -1; width: 50%; max-height: 98%; top: 50%; right: 2%; transform: translateY(-50%) }
+.uni-copy { max-width: 52% }
+.uni-kicker { color: var(--uni-link); text-transform: uppercase; font-size: 11px; letter-spacing: .15em; font-weight: 800; gap: 9px }
+.uni-hero .uni-kicker { color: #ece7ff }
+.uni-kicker span { width: 8px; height: 8px; background: #c3fc95; border-radius: 50%; box-shadow: 0 0 0 4px #d5ffaa19 }
+.uni-hero h1 { color: white; font-size: clamp(42px,4.6vw,65px); letter-spacing: -.055em; line-height: 1.08; margin: 18px 0; overflow-wrap: anywhere }
+.uni-hero em { color: #c7ff99; font-style: normal }
+.uni-hero p { color: #e2dcfc; max-width: 430px; font-size: 16px; line-height: 1.65; margin-bottom: 26px }
+.uni-hero .uni-btn { min-height: 49px; background: #fff; color: #26184c; padding-inline: 22px }
+.uni-hero .uni-glass { border: 1px solid #ffffff5c; background: #ffffff12; color: white }
+.uni-grid,.uni-shortcuts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px }
+.uni-shortcuts { margin: 20px 0 40px }
+.uni-shortcuts a,.uni-course,.uni-panel,.uni-workspace,.uni-filters label,.uni select,.uni-save input,.uni-results textarea {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--uni-shadow);
+}
+.uni-shortcuts a,.uni-course { transition: transform .2s, box-shadow .2s }
+.uni-shortcuts a:hover,.uni-course:hover { transform: translateY(-3px); box-shadow: 0 10px 25px #37287716; border-color: #a994fa }
+.uni-shortcuts a { padding: 15px 18px; display: flex; align-items: center; gap: 13px; font-size: 15px; font-weight: 750; border-radius: 16px }
+.uni-shortcuts a > svg,.uni-build svg:last-child { margin-left: auto; color: var(--color-text-muted) }
+.uni-shortcuts i { display: grid; place-items: center; width: 41px; height: 41px; border-radius: 12px; background: #f0eaff; color: #7647da }
+.uni-shortcuts a:nth-child(2) i { color: #3065cd; background: #e4efff }
+.uni-shortcuts a:nth-child(3) i { color: #188364; background: #d8f8e8 }
+.uni-shortcuts a:nth-child(4) i { color: #c55a2f; background: #ffeadf }
+.uni-heading { margin-bottom: 20px }
+.uni-body { padding: 18px }
+.uni-course { overflow: hidden; display: flex; flex-direction: column }
+.uni-body { display: flex; flex: 1; flex-direction: column; gap: 12px }
+.uni-body h3 { font-size: 19px; letter-spacing: -.035em; line-height: 1.4 }
+.uni-body p { font-size: 14px }
+.uni-body .uni-between { font-size: 11px; font-weight: 650; color: var(--color-text-secondary); gap: 3px }
+.uni-body small { color: var(--uni-link); font-size: 12px; font-weight: 750 }
+.uni-body .uni-between span { background: var(--bg); padding: 3px 8px; border-radius: 6px }
+.uni-meta { font-size: 13px; color: var(--color-text-secondary); gap: 6px; margin-top: auto }
+.uni-meta svg { width: 15px; height: 15px }
+.uni-meta svg + svg { margin-left: 10px }
+.uni-cover { position: relative; display: grid; place-items: center; height: 144px; overflow: hidden; background: var(--art,#decaff); color: var(--ink,#7252bf) }
+.uni-javascript { --art: #ffecab; --ink: #a16a02 }
+.uni-react { --art: #c7eaff; --ink: #006cb8 }
+.uni-nodejs { --art: #c1f4da; --ink: #14704d }
+.uni-sql { --art: #e1d5ff; --ink: #7741ce }
+.uni-cover::before { position: absolute; inset: 0; content: ''; background: radial-gradient(currentColor 1px, transparent 1.2px) 0 0/14px 14px; opacity: .16 }
+.uni-orbits,.uni-orbits::after,.uni-orbits::before { width: 230px; height: 90px; position: absolute; border-radius: 100%; border: 1px solid currentColor; transform: rotate(-22deg); opacity: .44 }
+.uni-orbits::before,.uni-orbits::after { content: ''; transform: rotate(48deg); opacity: .65 }
+.uni-orbits::after { width: 12px; height: 12px; top: 30px; left: -5px; background: currentColor; opacity: 1; box-shadow: 194px -111px 0 2px currentColor }
+.uni-emblem { display: grid; place-items: center; width: 86px; height: 86px; border-radius: 22px; background: #ffffffe0; transform: rotate(-9deg); box-shadow: -3px 5px 0 #ffffff91,-4px 9px 0 #ffffff70,0 15px 22px #26146429; font-size: 22px; font-weight: 850 }
+.uni-emblem span { position: absolute }
+.uni-javascript .uni-emblem { background: #ffda34; color: #312704; font-size: 41px; align-items: end; justify-items: end; padding-right: 10px; border-radius: 14px }
+.uni-panel { padding: 25px }
+.uni-build,.uni-stats { margin: 28px 0; font-weight: 750; color: var(--uni-link) }
+.uni-stats { flex-wrap: wrap; gap: 24px; font-size: 14px }
+.uni-filters { display: flex; gap: 16px; margin: 26px 0 }
+.uni-filters label { flex: 1; padding-inline: 16px; border-radius: 12px }
+.uni-filters label:focus-within,.uni-search .uni-row:focus-within { box-shadow: 0 0 0 2px var(--uni-purple) }
+.uni select,.uni-save input,.uni-results textarea { font: inherit; font-size: 14px; color: inherit; padding: 12px 15px; border-radius: 10px; max-width: 100%; min-height: 44px }
+.uni progress { width: 100%; height: 8px; accent-color: var(--uni-purple) }
+
+.uni-reader { margin-top: 22px; display: grid; grid-template-columns: 300px minmax(0,1fr); gap: 28px; align-items: start }
+.uni-reader aside { padding: 20px }
+.uni-reader aside .uni-meta { margin: 14px 0 20px }
+.uni-reader details { border-top: 1px solid var(--border); font-size: 14px; padding-block: 4px }
+.uni-reader summary { padding: 12px 0; font-weight: 750; cursor: pointer }
+.uni-reader details a { display: flex; gap: 8px; padding: 10px; align-items: center; font-size: 13px; border-radius: 8px; color: var(--color-text-secondary) }
+.uni-reader details svg { width: 17px; height: 17px; flex-shrink: 0 }
+.uni-reader details a:hover,.uni-reader [aria-current] { background: var(--uni-wash); color: var(--uni-link); font-weight: 700 }
+.uni-reader article { padding: clamp(24px,4vw,55px); overflow-wrap: anywhere }
+.uni-reader article h1 { font-size: clamp(28px,3vw,40px) }
+.uni-reader article p { margin-block: 20px; line-height: 1.85; white-space: pre-line }
+.uni-reader article h3 { margin-top: 32px }
+.uni pre { font: 15px/1.8 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere }
+.uni-reader pre { background: #191832; color: #e4e0ff; border-radius: 12px; padding: 20px; margin: 18px auto }
+.uni-actions { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 30px }
+.uni-previous { margin-top: 28px }
+.uni-reader fieldset { border: 0; margin: 20px 0 30px; min-width: 0 }
+.uni-reader legend { font-weight: 700; margin-bottom: 10px }
+.uni-reader label { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 9px; margin-top: 6px; background: var(--bg); cursor: pointer }
+.uni-reader label:has(:checked) { background: var(--uni-wash); color: var(--uni-link) }
+.uni-reader input { accent-color: var(--uni-purple); width: 18px; height: 18px; flex-shrink: 0 }
+.uni-lab .uni-heading { margin-top: 12px }
+.uni-lab h1 { margin: 0 }
+.uni-workspace { overflow: hidden }
+.uni-toolbar { padding: 15px 20px; border-bottom: 1px solid var(--border) }
+.uni-panes { display: grid; grid-template-columns: 60% 40% }
+.uni-source { min-width: 0; background: #282c34; color: #eef1fd; font-size: 15px }
+.uni-source .cm-content { padding-block: 20px }
+.uni-source .uni-between { padding: 12px 18px; color: #bec3d6; font-size: 12px; border-top: 1px solid #414454 }
+.uni-results { display: flex; flex-direction: column; gap: 16px; padding: 22px; min-width: 0; font-size: 14px }
+.uni-results pre { flex: 1; max-height: 235px; overflow: auto; color: var(--color-text-secondary) }
+.uni-results textarea { display: block; margin-top: 8px; background: var(--bg); width: 100%; resize: vertical; min-height: 85px }
+.uni-save { margin: 20px 0; flex-wrap: wrap }
+.uni-save input { min-width: 0; flex: 1 }
+.uni-lab [role=status] { margin-top: 16px }
+.auth-wrap { display: grid; place-items: center; min-height: 68vh }
+.auth-wrap .auth-card { width: min(500px,100%); padding: clamp(22px,4vw,42px); border-radius: 22px; box-shadow: var(--uni-shadow) }
+.auth-card .heading { letter-spacing: -.04em }
+.auth-card .form { display: grid; gap: 16px }
+.auth-card .input { width: 100%; min-height: 45px; font-size: 15px }
+@media (max-width: 1050px) {
+  .uni-bar { gap: 22px }
+  .uni-bar nav { gap: 16px }
+  .uni-grid,.uni-shortcuts { gap: 12px }
+  .uni-body { padding: 14px }
+  .uni-shortcuts a { padding: 12px; gap: 8px }
+  .uni-hero .uni-btn { padding-inline: 15px }
+  .uni-meta { font-size: 12px }
+}
+@media (max-width: 930px) {
+  .uni-bar nav { display: none }
+  .uni-bar .uni-hamburger { display: flex }
+  .uni-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .uni-shortcuts a > svg { display: none }
+  .uni-hero img { right: 0; width: 47% }
+  .uni-copy { max-width: 58% }
+  .uni-hero h1 { font-size: 40px }
+  .uni-reader { grid-template-columns: 235px minmax(0,1fr); gap: 14px }
+}
+@media (max-width: 740px) {
+  .uni-bar { height: 64px; gap: 6px }
+  .uni-logo { font-size: 20px; gap: 5px }
+  .uni-logo img { width: 34px }
+  .uni-tools { gap: 1px }
+  .uni-login,.uni-bar .uni-account,.uni-header .uni-tools .uni-btn { display: none }
+  .uni-dropdown { grid-template-columns: repeat(2,minmax(0,1fr)); font-size: 13px }
+  .app-main .page-container { padding-block: 18px 36px }
+  .uni-copy { max-width: none }
+  .uni-hero { padding: 28px 23px 0; border-radius: 21px }
+  .uni-hero h1 { font-size: clamp(33px,8.8vw,48px); margin: 13px 0 }
+  .uni-hero p { font-size: 14px; margin-bottom: 18px }
+  .uni-hero img { position: static; width: 100%; transform: none; height: 192px; margin: 8px auto; object-fit: contain }
+  .uni-hero .uni-btn { font-size: 13px; gap: 6px; padding-inline: 12px; min-height: 44px }
+  .uni-hero .uni-row { gap: 8px; flex-wrap: wrap }
+  .uni-shortcuts { grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 26px }
+  .uni-shortcuts a { font-size: 13px; padding: 10px; border-radius: 12px }
+  .uni-shortcuts i { width: 34px; height: 34px; border-radius: 9px }
+  .uni-reader,.uni-panes { display: flex; flex-direction: column }
+  .uni-reader aside,.uni-reader article { width: 100% }
+  .uni-reader article { order: -1; padding: 22px }
+  .uni-reader .uni-row,.uni-toolbar,.uni-filters { flex-wrap: wrap }
+  .uni-reader pre { font-size: 13px; padding: 14px }
+  .uni-results pre { min-height: 80px }
+  .uni-toolbar { padding: 12px; gap: 6px }
+  .uni-toolbar .uni-row { gap: 4px }
+  .uni-toolbar select { padding-inline: 7px }
+  .uni-toolbar .uni-btn { padding-inline: 11px; font-size: 13px }
+  .uni-heading h2 { font-size: 21px }
+  .uni-filters label { flex-basis: 100%; min-height: 48px }
+  .uni-footer .uni-row { gap: 14px; font-size: 12px }
+  .uni-lab .uni-heading select { max-width: 44% }
+}
+@media (max-width: 530px) {
+  .uni-grid { grid-template-columns: 1fr; gap: 18px }
+  .uni-body { padding: 20px }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+  .uni * { transition: none }
+}
+
+.uni-projects .toolbar { margin-block: 24px }
+.uni-projects .toolbar :is(input,select) { flex: 1 1 170px; min-height: 44px; background: var(--surface); max-width: none }
+.uni-projects .uni-panel { display: flex; flex-direction: column; gap: 12px }
+.uni-projects .uni-panel .meta { margin-top: auto }
+.uni-project-icon { padding: 10px; border-radius: 13px; background: var(--uni-wash); color: var(--uni-link) }
+.uni-projects .grid { grid-template-columns: repeat(auto-fit,minmax(min(305px,100%),1fr)) }
+.uni-project .grid { grid-template-columns: minmax(0,2fr) minmax(0,3fr); align-items: start }
+.uni-project .code-editor,.uni-project pre { background: #212037; color: #e3ddff; padding: 16px; border-radius: 12px }
+.uni-project .row-between,.uni-projects .row-between { gap: 12px; flex-wrap: wrap }
+.uni-project .card-title { margin-bottom: 16px }
+.uni-project .meta,.uni-projects .meta { display: flex; gap: 8px; flex-wrap: wrap }
+.uni-project .row-between { margin-block: 12px }
+.uni-project pre { margin-bottom: 15px; max-height: 240px; overflow: auto }
+.auth-card .link { color: var(--uni-link) }
+.auth-card .btn-block { min-height: 45px }
+@media (max-width: 740px) {
+  .uni-project .grid { grid-template-columns: minmax(0,1fr) }
+  .uni-source .cm-line { white-space: pre-wrap; overflow-wrap: anywhere }
+  .auth-card :is(form, label, div) { min-width: 0 }
+}

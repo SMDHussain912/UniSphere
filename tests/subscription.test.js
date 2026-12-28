@@ -160,7 +160,7 @@ describe('Phase 10 - Subscription & Plan Gating', () => {
     it('blocks free user from creating lab session', async () => {
       const freshFree = await User.create({ fullname: { firstname: 'Fresh', lastname: 'Free' }, email: 'fresh@test.com', phone: '9000000005', dob: '1990-01-01', gender: 'Other', qualification: 'Degree', password: 'Test@1234' });
       const token = generateToken(freshFree);
-      const res = await request(app).post('/api/v1/lab').set('Authorization', `Bearer ${token}`).send({ sessionType: 'code-server' });
+      const res = await request(app).post('/api/v1/lab').set('Authorization', `Bearer ${token}`).send({ sessionType: 'practice' });
       expect(res.status).toBe(403);
     });
   });

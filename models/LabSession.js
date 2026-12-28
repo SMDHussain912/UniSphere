@@ -15,21 +15,12 @@ const labSessionSchema = new mongoose.Schema(
     sessionType: {
       type: String,
       required: [true, 'Session type is required'],
-      enum: ['code-server', 'desktop'],
+      enum: ['practice'],
     },
     status: {
       type: String,
       default: STATUS_ACTIVE,
       enum: [STATUS_ACTIVE, STATUS_STOPPED, STATUS_EXPIRED],
-    },
-    containerId: {
-      type: String,
-      default: null,
-      trim: true,
-    },
-    port: {
-      type: Number,
-      default: null,
     },
     url: {
       type: String,

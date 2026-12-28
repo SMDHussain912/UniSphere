@@ -1,3 +1,4 @@
+import { lazy, Suspense, useEffect } from 'react'
 import { useHashLocation } from './router'
 import { useAuth } from './auth/AuthContext'
 import Navbar from './components/Navbar'
@@ -10,7 +11,7 @@ import Profile from './pages/Profile'
 import Courses from './pages/courses/Courses'
 import Learn from './pages/learn/Learn'
 import Challenges from './pages/challenges/Challenges'
-import CodeLab from './pages/code/CodeLab'
+
 import SkillsPage from './pages/skills/Skills'
 import Notifications from './pages/notifications/Notifications'
 import Messages from './pages/Messages/Messages'
@@ -48,9 +49,12 @@ import AdminPapers from './pages/admin/AdminPapers'
 import AdminGrading from './pages/admin/AdminGrading'
 import AdminAdmins from './pages/admin/AdminAdmins'
 
+const CodeLab = lazy(() => import('./pages/code/CodeLab'))
+
 function App() {
-  const { loading } = useAuth()
+  const { loading, user } = useAuth()
   const path = useHashLocation()
+  useEffect(() => { window.scrollTo(0, 0) }, [path])
   const segs = path.split('/').filter(Boolean)
 
   if (loading) {
@@ -91,9 +95,9 @@ function App() {
   else if (a === 'enrollments') view = <MyEnrollments />
   else if (a === 'hall-tickets') view = <MyHallTickets />
   else if (a === 'courses') view = <Courses />
-  else if (a === 'learn') view = <Learn />
+  else if (a === 'learn') view = b ? <Learn key={path} /> : <Courses />
   else if (a === 'challenges') view = <Challenges />
-  else if (a === 'code') view = <CodeLab />
+  else if (a === 'code') view = <Suspense fallback={<Loader />}><CodeLab key={path + (user?.id || user?._id || 'guest')} /></Suspense>
   else if (a === 'skills') view = <SkillsPage />
   else if (a === 'notifications') view = <Notifications />
   else if (a === 'messages') view = id ? <Messages /> : <Messages />

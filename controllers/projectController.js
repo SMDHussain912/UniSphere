@@ -11,7 +11,7 @@ const getProjects = asyncHandler(async (req, res) => {
   const query = { isPublished: true };
   if (skillKey) query.skillKeys = skillKey.toLowerCase();
   if (difficulty) query.difficulty = difficulty;
-  if (q) query.title = { $regex: q, $options: 'i' };
+  if (q) query.title = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
 
   const skip = (parseInt(page) - 1) * parseInt(limit);
   const [projects, total] = await Promise.all([

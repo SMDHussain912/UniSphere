@@ -17,16 +17,10 @@ export const AUTH_ENDPOINTS = {
     ME: '/api/v1/auth/me',
     REFRESH: '/api/v1/auth/refresh',
 };
-export const TERMINAL_ENDPOINTS = {
-    CREATE: '/api/v1/terminals/create',
-    INPUT: '/api/v1/terminals/input',
-    RESIZE: '/api/v1/terminals/resize',
-    STOP: '/api/v1/terminals/stop',
-    COUNT: '/api/v1/terminals/count',
-};
 export const LAB_ENDPOINTS = {
-    CREATE_SESSION: '/api/v1/labs/sessions',
-    STOP_SESSION: '/api/v1/labs/sessions/:sessionId',
-    GET_SESSION: '/api/v1/labs/sessions/:sessionId',
-    LIST_SESSIONS: '/api/v1/labs/sessions',
+    RUN: '/api/v1/code/run',
+    CREATE_SESSION: '/api/v1/lab',
+    STOP_SESSION: '/api/v1/lab/:sessionId/stop',
+    ACTIVE_SESSION: '/api/v1/lab/active',
+    LIST_SESSIONS: '/api/v1/lab',
 };

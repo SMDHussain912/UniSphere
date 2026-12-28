@@ -17,6 +17,15 @@ modules:
           WHERE status = 'Active'
 
           Strings need single quotes. NULL never equals anything, use IS NULL to find it.
+        starterCode: |
+          CREATE TABLE jobs (title TEXT, salary INTEGER, status TEXT, vacancies INTEGER);
+          INSERT INTO jobs VALUES
+            ('Developer', 72000, 'Active', 4),
+            ('Analyst', 65000, 'Closed', 2),
+            ('Designer', 68000, 'Active', 3);
+
+          SELECT title, salary FROM jobs
+          WHERE status = 'Active';
       - title: ORDER BY and LIMIT
         durationMinutes: 8
         content: |
@@ -25,6 +34,16 @@ modules:
           SELECT title, vacancies FROM jobs
           ORDER BY vacancies DESC
           LIMIT 5
+        starterCode: |
+          CREATE TABLE jobs (title TEXT, salary INTEGER, status TEXT, vacancies INTEGER);
+          INSERT INTO jobs VALUES
+            ('Developer', 72000, 'Active', 4),
+            ('Analyst', 65000, 'Closed', 2),
+            ('Designer', 68000, 'Active', 3);
+
+          SELECT title, vacancies FROM jobs
+          ORDER BY vacancies DESC
+          LIMIT 5;
     quiz:
       title: Reading Data Quiz
       questions:
@@ -48,6 +67,16 @@ modules:
           INNER JOIN course_progress e ON e.user_id = u.id
 
           INNER JOIN keeps only matches. LEFT JOIN keeps every row from the left table and fills missing right-side values with NULL.
+        starterCode: |
+          CREATE TABLE users (id INTEGER, fullname TEXT);
+          INSERT INTO users VALUES (1, 'Ari'), (2, 'Sam'), (3, 'Kim');
+          CREATE TABLE course_progress (user_id INTEGER, course_slug TEXT);
+          INSERT INTO course_progress VALUES
+            (1, 'sql-basics'), (2, 'sql-basics'), (1, 'react-essentials');
+
+          SELECT u.fullname, e.course_slug
+          FROM users u
+          INNER JOIN course_progress e ON e.user_id = u.id;
       - title: GROUP BY and Aggregates
         durationMinutes: 12
         content: |
@@ -59,6 +88,17 @@ modules:
           ORDER BY learners DESC
 
           Filter groups with HAVING, not WHERE.
+        starterCode: |
+          CREATE TABLE users (id INTEGER, fullname TEXT);
+          INSERT INTO users VALUES (1, 'Ari'), (2, 'Sam'), (3, 'Kim');
+          CREATE TABLE course_progress (user_id INTEGER, course_slug TEXT);
+          INSERT INTO course_progress VALUES
+            (1, 'sql-basics'), (2, 'sql-basics'), (1, 'react-essentials');
+
+          SELECT course_slug, COUNT(*) AS learners
+          FROM course_progress
+          GROUP BY course_slug
+          ORDER BY learners DESC;
     quiz:
       title: Combining Tables Quiz
       questions:

@@ -65,31 +65,30 @@ export interface SessionData {
   sessionId: string;
   userId: string;
   expiresAt: string;
-  terminalCount: number;
 }
 
-// Terminal types
-export interface TerminalInfo {
-  execId: string;
-  wsUrl: string;
-  workspacePath: string;
-  sessionId: string;
+export type LabLanguage = 'javascript' | 'python' | 'sql' | 'c' | 'cpp' | 'ruby';
+
+export interface LabRun {
+  language: LabLanguage;
+  code: string;
+  input?: string;
 }
 
-export interface TerminalResize {
-  width: number;
-  height: number;
-  timestamp: number;
+export interface LabResult {
+  language: LabLanguage;
+  output: string;
+  error: string;
+  exitCode: number;
 }
 
-// Lab session types
 export interface LabSessionInfo {
-  sessionId: string;
-  containerId: string;
-  port: number;
-  url: string;
+  _id: string;
   userId: string;
+  sessionType: 'practice';
+  url: string;
   status: 'active' | 'stopped' | 'expired';
+  expiresAt: string;
 }
 
 // API endpoint types (matching actual Express routes)
@@ -124,22 +123,13 @@ export const AUTH_ENDPOINTS = {
   REFRESH: '/api/v1/auth/refresh',
 } as const;
 
-export const TERMINAL_ENDPOINTS = {
-  CREATE: '/api/v1/terminals/create',
-  INPUT: '/api/v1/terminals/input',
-  RESIZE: '/api/v1/terminals/resize',
-  STOP: '/api/v1/terminals/stop',
-  COUNT: '/api/v1/terminals/count',
-} as const;
-
 export const LAB_ENDPOINTS = {
-  CREATE_SESSION: '/api/v1/labs/sessions',
-  STOP_SESSION: '/api/v1/labs/sessions/:sessionId',
-  GET_SESSION: '/api/v1/labs/sessions/:sessionId',
-  LIST_SESSIONS: '/api/v1/labs/sessions',
+  RUN: '/api/v1/code/run',
+  CREATE_SESSION: '/api/v1/lab',
+  STOP_SESSION: '/api/v1/lab/:sessionId/stop',
+  ACTIVE_SESSION: '/api/v1/lab/active',
+  LIST_SESSIONS: '/api/v1/lab',
 } as const;
 
-// Export union types for endpoint selection
 export type AuthEndpoint = typeof AUTH_ENDPOINTS[keyof typeof AUTH_ENDPOINTS];
-export type TerminalEndpoint = typeof TERMINAL_ENDPOINTS[keyof typeof TERMINAL_ENDPOINTS];
 export type LabEndpoint = typeof LAB_ENDPOINTS[keyof typeof LAB_ENDPOINTS];

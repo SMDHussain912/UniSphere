@@ -14,7 +14,7 @@
   "type": "commonjs",
   "private": true,
   "engines": {
-    "node": ">=18.17.0",
+    "node": ">=22",
     "pnpm": ">=9.0.0"
   },
   "scripts": {
@@ -22,14 +22,17 @@
     "dev": "nodemon server.js",
     "seed": "node scripts/seed.js",
     "test": "jest --runInBand --forceExit",
-    "test:watch": "jest --watch --forceExit"
+    "test:watch": "jest --watch --forceExit",
+    "build:rust": "rustc --edition=2021 -O native/rank.rs -o native/rank",
+    "seed:projects": "node scripts/seedProjects.js"
   },
   "dependencies": {
+    "@runno/sandbox": "0.10.3",
+    "@runno/wasi": "0.10.3",
     "axios": "^1.21.0",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
-    "dockerode": "^5.0.1",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "express-rate-limit": "^8.6.1",
@@ -41,9 +44,9 @@
     "mongoose": "^9.6.2",
     "morgan": "^1.11.0",
     "multer": "^2.1.1",
+    "sql.js": "^1.17.0",
     "svg-captcha": "^1.4.0",
-    "winston": "^3.19.0",
-    "ws": "^8.21.3"
+    "winston": "^3.19.0"
   },
   "devDependencies": {
     "jest": "^30.4.2",

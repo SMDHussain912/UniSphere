@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
-import { navigate } from '../router'
+import { getPath, navigate } from '../router'
 import { CaptchaField, Field, Alert } from '../components/UI'
 
 export default function Login() {
@@ -18,7 +18,8 @@ export default function Login() {
     setBusy(true)
     try {
       await login(email, password, captcha)
-      navigate('/')
+      const [, target, ...parts] = getPath().split('/')
+      navigate(['learn', 'code', 'projects'].includes(target) ? [target, ...parts].join('/') : '/')
     } catch (err) {
       setCaptcha('')
       setCaptchaKey((k) => k + 1)
@@ -32,7 +33,7 @@ export default function Login() {
     <div className="auth-wrap">
       <div className="card auth-card">
         <h2 className="heading">Welcome Back</h2>
-        <p className="muted">Log in to take exams and manage your applications.</p>
+        <p className="muted">Sign in to continue learning and access your workspace.</p>
         <Alert>{error}</Alert>
         <form className="form mt" onSubmit={submit}>
           <Field label="Email">
