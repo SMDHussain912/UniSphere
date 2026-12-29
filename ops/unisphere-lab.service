@@ -1,0 +1,28 @@
+[Unit]
+Description=UniSphere local WebAssembly execution service
+
+[Service]
+Type=simple
+User=unisphere-lab
+Group=unisphere-run
+WorkingDirectory=/opt/unisphere-lab
+RuntimeDirectory=unisphere-lab
+RuntimeDirectoryMode=0750
+Environment=LAB_SOCKET=/run/unisphere-lab/run.sock
+ExecStart=/usr/bin/node scripts/labService.js
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+CapabilityBoundingSet=
+MemoryMax=1G
+CPUQuota=150%
+TasksMax=64
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

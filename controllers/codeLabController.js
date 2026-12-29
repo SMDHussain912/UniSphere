@@ -5,7 +5,9 @@ const { success } = require('../utils/apiResponse');
 const asyncHandler = require('../middlewares/asyncHandler');
 
 const runCode = asyncHandler(async (req, res) => {
-  const result = await runner.runCode(req.body, req.user.id);
+  const cancel = new AbortController();
+  res.once('close', () => cancel.abort());
+  const result = await runner.runCode(req.body, req.user.id, cancel.signal);
   return success(res, {
     data: { ...result, language: req.body.language },
     message: result.exitCode === 0 ? 'Program finished.' : 'Program exited with an error.',

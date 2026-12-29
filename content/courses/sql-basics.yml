@@ -9,6 +9,7 @@ modules:
   - title: Reading Data
     lessons:
       - title: SELECT and WHERE
+        id: m0-l0
         durationMinutes: 12
         content: |
           SELECT chooses columns, FROM chooses the table, WHERE filters rows.
@@ -27,6 +28,7 @@ modules:
           SELECT title, salary FROM jobs
           WHERE status = 'Active';
       - title: ORDER BY and LIMIT
+        id: m0-l1
         durationMinutes: 8
         content: |
           Sort with ORDER BY and trim results with LIMIT. Together they give you top-N queries.
@@ -58,6 +60,7 @@ modules:
   - title: Combining Tables
     lessons:
       - title: INNER and LEFT JOIN
+        id: m1-l0
         durationMinutes: 15
         content: |
           JOIN connects rows from two tables using a matching column.
@@ -78,6 +81,7 @@ modules:
           FROM users u
           INNER JOIN course_progress e ON e.user_id = u.id;
       - title: GROUP BY and Aggregates
+        id: m1-l1
         durationMinutes: 12
         content: |
           Aggregates collapse many rows into one answer. COUNT, SUM, AVG, MIN and MAX work with GROUP BY.

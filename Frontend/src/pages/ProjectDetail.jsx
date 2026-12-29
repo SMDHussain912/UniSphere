@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { useAuth } from '../auth/AuthContext'
+import { RevisionControls } from './Revision'
 import { Loader, Alert, Badge, formatDate, ProgressBar } from '../components/UI'
 
 const badgeKind = (s) => ({ passed: 'ok', failed: 'error', reviewed: 'info', testing: 'warn', submitted: 'muted' }[s] || 'muted')
@@ -15,6 +16,8 @@ export default function ProjectDetail({ slug }) {
   const [repoUrl, setRepoUrl] = useState('')
   const [demoUrl, setDemoUrl] = useState('')
   const [code, setCode] = useState('')
+  const [explanation, setExplanation] = useState('')
+  const [excerpt, setExcerpt] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
 
@@ -28,7 +31,11 @@ export default function ProjectDetail({ slug }) {
         setCode(res.data.starterCode || '')
         if (user) {
           const mine = await api.get('/projects/submissions/mine')
-          if (live) setSubmissions((mine.data || []).filter((s) => s.projectId?.slug === slug))
+          if (live) {
+            const history = mine.data.filter(s => s.projectId?.slug === slug)
+            setSubmissions(history)
+            if (history[0]?.code) setCode(history[0].code)
+          }
         }
       })
       .catch((e) => { if (live) setError(e.message) })
@@ -42,7 +49,7 @@ export default function ProjectDetail({ slug }) {
     setNotice('')
     try {
       const res = await api.post(`/projects/${project._id}/submit`, {
-        code, repoUrl: repoUrl.trim() || undefined, demoUrl: demoUrl.trim() || undefined,
+        code, explanation, excerpt, repoUrl: repoUrl.trim() || undefined, demoUrl: demoUrl.trim() || undefined,
       })
       setSubmissions([res.data, ...submissions])
       setNotice('Project submitted. Run the tests to get scored.')
@@ -92,7 +99,8 @@ export default function ProjectDetail({ slug }) {
         submissions={submissions}
         busy={busy}
         notice={notice}
-        form={{ repoUrl, demoUrl, code, setRepoUrl, setDemoUrl, setCode }}
+        update={item => setSubmissions(all => all.map(s => s._id === item._id ? item : s))}
+        form={{ repoUrl, demoUrl, code, setRepoUrl, setDemoUrl, setCode, explanation, setExplanation, excerpt, setExcerpt }}
         runTests={runTests}
         submit={submit}
       />
@@ -100,19 +108,21 @@ export default function ProjectDetail({ slug }) {
   )
 }
 
-function ProjectWorkspace({ project, user, submissions, busy, notice, form, runTests, submit }) {
+function ProjectWorkspace({ project, user, submissions, busy, notice, form, runTests, submit, update }) {
   return (
     <>
       <div className="grid mt">
         <div className="card">
-          <h3 className="card-title">Test Criteria</h3>
+          <h3 className="card-title">Practice rubric</h3>
           {(project.testCriteria || []).map((t) => (
             <div className="row-between" key={t.name}>
               <span>{t.name}</span>
               <Badge kind="muted">{t.points} pts</Badge>
             </div>
           ))}
-          <p className="muted mt">Earn at least 60% of the available points to pass. Tests compare your JavaScript output with the expected results.</p>
+          <p className="muted mt">{['study-streak','cart-calculator','tournament-leaderboard'].includes(project.slug) ?
+            'Keep the starter function name. Print one line per check for each input. All checks must pass across multiple examples.' :
+            'Earn at least 60% by matching the expected output.'} These are practice results.</p>
         </div>
         <div className="card">
           <h3 className="card-title">Submit Your Work</h3>
@@ -121,6 +131,9 @@ function ProjectWorkspace({ project, user, submissions, busy, notice, form, runT
               <input type="url" aria-label="Repository URL" className="input" placeholder="Repository URL (optional)" value={form.repoUrl} onChange={(e) => form.setRepoUrl(e.target.value)} />
               <input type="url" aria-label="Demo URL" className="input mt" placeholder="Demo URL (optional)" value={form.demoUrl} onChange={(e) => form.setDemoUrl(e.target.value)} />
               <textarea className="code-editor mt" aria-label="JavaScript solution" maxLength={50000} rows={8} value={form.code} onChange={(e) => form.setCode(e.target.value)} spellCheck="false" />
+              <textarea className="input mt" aria-label="Design notes" placeholder="Explain a design choice or what changed after feedback" rows={3} maxLength={1000} value={form.explanation} onChange={e => form.setExplanation(e.target.value)}/>
+              <textarea className="input mt" aria-label="Code excerpt" placeholder="Optional · paste a code excerpt for review or sharing" rows={3} maxLength={4000} value={form.excerpt} onChange={e => form.setExcerpt(e.target.value)}/>
+              <p>Submissions are private. Preview what others will see before sharing.</p>
               <button className="uni-btn mt" disabled={busy || !form.code.trim()}>{busy ? 'Working...' : 'Submit Project'}</button>
             </form>
           ) : (
@@ -129,15 +142,15 @@ function ProjectWorkspace({ project, user, submissions, busy, notice, form, runT
         </div>
       </div>
       {notice && <Alert kind="info">{notice}</Alert>}
-      <h3 className="heading mt">My Submissions</h3>
+      <h3 className="heading mt">Revision history</h3>
       {submissions.length === 0 ? (
         <p className="muted">No submissions yet.</p>
       ) : (
-        submissions.map((s) => (
+        submissions.map((s, index) => (
           <div className="card mt" key={s._id}>
             <div className="row-between">
               <div>
-                <strong>{formatDate(s.submittedAt)}</strong>
+                <strong>Revision {submissions.length - index} · {formatDate(s.submittedAt)}</strong>
                 <div className="muted">Score {s.score}/{s.maxScore}</div>
               </div>
               <div>
@@ -162,9 +175,15 @@ function ProjectWorkspace({ project, user, submissions, busy, notice, form, runT
                 <ProgressBar value={(s.score / (s.maxScore || 1)) * 100} />
               </div>
             )}
-            {(s.reviews || []).map((r, i) => (
-              <p className="muted mt" key={i}>Review {r.rating}/5 {r.feedback ? `— ${r.feedback}` : ''}</p>
-            ))}
+            <RevisionControls item={s} title={project.title} update={update} revise={item => {
+              if (form.code !== item.code && !window.confirm('Replace the current editor contents with this revision?')) return
+              form.setCode(item.code)
+              form.setRepoUrl(item.repoUrl || '')
+              form.setDemoUrl(item.demoUrl || '')
+              form.setExcerpt('')
+              form.setExplanation('')
+              document.querySelector('.code-editor')?.focus()
+            }}/>
           </div>
         ))
       )}

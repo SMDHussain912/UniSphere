@@ -2,13 +2,15 @@
 
 UniSphere combines self-paced courses, hands-on coding, project assessments, exams and job applications. The React frontend lives in `Frontend/`. The Express API uses MongoDB.
 
+See the [pilot guide](ops/pilot.md) for the workspace, native companion, review controls, optional tutor and lab service.
+
 ## Local setup
 
 Use Node.js 22.12 or newer, npm and a local MongoDB instance. Run the following commands from the repository root.
 
 ```sh
-npm ci
-npm ci --prefix Frontend
+npm run setup
+npm run doctor
 cp -n .env.example .env
 ```
 
@@ -16,13 +18,21 @@ Set `MONGO_URL` and a unique `JWT_SECRET` in `.env`. Use `npm run seed:projects`
 
 Run `npm start` and `npm run dev --prefix Frontend` in separate terminals. Visit [the web app](http://localhost:5173/). Ctrl or Cmd + K opens search. Signed-in users can save progress, take module quizzes and open JavaScript and SQL exercises in Code Lab.
 
+The setup command installs both dependency trees from their lockfiles, including development dependencies and local binaries. It replaces existing node_modules directories. Run `npm run doctor` for a read-only check if Vite or a bundled font cannot be found.
+
+## Challenges
+
+Open `/#/challenges` or `/#/challenges/study-days`. Each JavaScript exercise includes a linked lesson and project. Guest drafts stay in the current tab. Signed-in challenge drafts and lesson notes sync to the learner’s account. Running the sample uses Code Lab. Submitting evaluates additional inputs in the same WebAssembly sandbox. Practice checks compare returned values on the server and award learning points once per challenge. They are not formal qualifications. Attempt history stores a digest, version and score. Private drafts are stored separately.
+
+Course lessons need explicit permanent IDs in the form `m0-l0`. Preserve each ID when moving a lesson. Assign unused IDs to new lessons. The original IDs are retained for all existing courses.
+
 ## Code Lab
 
 Authenticated `POST /api/v1/code/run` accepts `language`, `code` and optional `input`. The response data includes `output`, `error`, `exitCode` and `language`. JavaScript uses QuickJS, Python, Ruby, C and C++ use Runno WASI runtimes, and SQL uses a fresh SQLite database via sql.js. QuickJS supports standalone programs without the Node.js API, browser DOM or JSX. Existing Java, Go and Rust snippets remain editable. Ctrl or Cmd + Enter runs the editor contents.
 
-Each run uses a short-lived child process with an empty environment. Guest code runs inside WebAssembly with a virtual filesystem. JavaScript project scoring checks printed output once per submission. It does not execute repository commands. These checks provide practice feedback and cannot verify how a solution was implemented.
+Each run uses a short-lived child process with an empty environment. Guest code runs inside WebAssembly with a virtual filesystem. The three starter projects run the submitted function on multiple inputs. Legacy projects still use output matching. It does not execute repository commands. These checks provide practice feedback and cannot verify how a solution was implemented.
 
-The new runner has no Docker or WebSocket terminal dependency. Pro study sessions use `sessionType=practice` and open `/#/code`. If upgrading a live deployment, drain legacy desktop and code-server sessions and remove old containers and socket mounts before switching. Delete obsolete `DOCKER_HOST` and `TERMINAL_ENABLED` settings.
+Production execution requires a separate service configured with LAB_SOCKET. See [the worker instructions](ops/pilot.md). The runner has no Docker or WebSocket terminal dependency. Pro study sessions use `sessionType=practice` and open `/#/code`. If upgrading a live deployment, drain legacy desktop and code-server sessions and remove old containers and socket mounts before switching. Delete obsolete `DOCKER_HOST` and `TERMINAL_ENABLED` settings.
 
 - `LAB_ENABLED=false` disables runs and new practice sessions.
 - `RUN_CONCURRENCY` limits simultaneous runs per API process. Only one run per learner is allowed at a time.
@@ -31,7 +41,7 @@ The new runner has no Docker or WebSocket terminal dependency. Pro study session
 
 ## Rust candidate ranking
 
-With a Rust toolchain installed, run `npm run build:rust` before starting the API. Package the resulting `native/rank` executable for the target platform. It processes batches with at least 500 candidate–requirement comparisons and keeps the top 50 in stable order. Only numeric skill vectors and requirements cross the process boundary. Small batches and installations without the binary use JavaScript. The API logs a warning if native execution fails.
+With a Rust toolchain installed, run `npm run build:rust` before starting the API. Package the resulting `native/rank` executable for the target platform. It processes batches with at least 200,000 candidate–requirement comparisons and keeps the top 50 in stable order. Only numeric skill vectors and requirements cross the process boundary. Small batches and installations without the binary use JavaScript. The API logs a warning if native execution fails.
 
 ## Verification
 

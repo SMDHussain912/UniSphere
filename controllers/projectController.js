@@ -34,7 +34,7 @@ const getProjects = asyncHandler(async (req, res) => {
 });
 
 const getProject = asyncHandler(async (req, res, next) => {
-  const project = await Project.findOne({ slug: req.params.slug });
+  const project = await Project.findOne({ slug: req.params.slug, isPublished: true });
   if (!project) {
     return next(new AppError('Project not found', 404));
   }

@@ -123,35 +123,29 @@ const completeLesson = asyncHandler(async (req, res, next) => {
     return next(new AppError('Lesson not found in this course', 404));
   }
 
-  let progress = await CourseProgress.findOne({
-    userId: req.user._id,
-    courseSlug: course.slug,
-  });
-
-  if (!progress) {
-    progress = await CourseProgress.create({
-      userId: req.user._id,
-      courseSlug: course.slug,
-      completedLessons: [],
-    });
-  }
-
-  let pointsAwarded = 0;
-  if (!progress.completedLessons.includes(lessonId)) {
-    progress.completedLessons.push(lessonId);
-    pointsAwarded += 5;
-  }
-
-  progress.percent = Math.round((progress.completedLessons.length / course.lessonCount) * 100);
-
-  let courseCompleted = false;
-  if (progress.completedLessons.length >= course.lessonCount && !progress.completedAt) {
-    progress.completedAt = new Date();
-    pointsAwarded += 50;
-    courseCompleted = true;
-  }
-
-  await progress.save();
+  const key = { userId: req.user._id, courseSlug: course.slug };
+  await CourseProgress.updateOne(key, { $setOnInsert: key }, { upsert: true });
+  // Only the writer that actually adds this lesson can claim credit.
+  const before = await CourseProgress.findOneAndUpdate(
+    { ...key, completedLessons: { $ne: lessonId } },
+    [
+      { $set: {
+        completedLessons: { $concatArrays: ['$completedLessons', [lessonId]] },
+        ['lessonDates.' + lessonId]: '$$NOW',
+      } },
+      { $set: {
+        percent: { $round: [{ $multiply: [100, { $divide: [{ $size: '$completedLessons' }, course.lessonCount] }] }, 0] },
+        completedAt: { $cond: [
+          { $gte: [{ $size: '$completedLessons' }, course.lessonCount] },
+          { $ifNull: ['$completedAt', '$$NOW'] }, '$completedAt',
+        ] },
+      } },
+    ],
+    { updatePipeline: true, returnDocument: 'before' }
+  );
+  const progress = await CourseProgress.findOne(key);
+  const courseCompleted = !!before && !before.completedAt && before.completedLessons.length + 1 >= course.lessonCount;
+  const pointsAwarded = before ? (courseCompleted ? 55 : 5) : 0;
 
   if (pointsAwarded > 0) {
     await awardPoints(req.user._id, pointsAwarded, `course progress on ${course.slug}`, 'learningPoints');

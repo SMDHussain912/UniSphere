@@ -1,8 +1,23 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Clock3, CodeXml, ListChecks } from 'lucide-react'
-import { useHashLocation, navigate } from '../../router'
+import { navigate } from '../../router'
 import { api } from '../../api'
 import { useAuth } from '../../auth/AuthContext'
+
+import useActivity from '../../useActivity'
+import DraftChoice from '../../components/DraftChoice'
+
+function Notes({ user, path }) {
+  const draft = useActivity(user, path, '')
+  return <div className="lesson-notes">
+    <div className="uni-between"><strong>Private notes</strong><small role="status">{draft.status}</small></div>
+    <DraftChoice draft={draft}/>
+    <textarea aria-label="Private notes" maxLength={4000} rows={3} disabled={!draft.ready} value={draft.value}
+      onChange={e => draft.edit(e.target.value)} placeholder="Write down a question or idea…"/>
+  </div>
+}
+
+const practice = { 'm0-l2': 'best-score', 'm1-l0': 'study-days', 'm1-l1': 'cart-total' }
 
 function Quiz({ quiz, next }) {
   const [answers, setAnswers] = useState({})
@@ -40,9 +55,9 @@ function Quiz({ quiz, next }) {
   </form>
 }
 
-export default function Learn() {
-  const [, slug, step] = useHashLocation().split('/')
+export default function Learn({ slug, step }) {
   const { user } = useAuth()
+  const [chapters, showChapters] = useState(false)
   const [course, setCourse] = useState(null)
   const [history, setHistory] = useState(null)
   const [quiz, setQuiz] = useState(null)
@@ -89,9 +104,10 @@ export default function Learn() {
   return <div className="uni">
     {back}
     <div className="uni-reader">
-      <aside className="uni-panel">
+      <button className="uni-btn uni-alt chapter-toggle" aria-expanded={chapters} onClick={() => showChapters(!chapters)}><ListChecks size={18}/> Chapters · {history?.percent || 0}%</button>
+      <aside className="uni-panel" data-open={chapters}>
         <h3>{course.title}</h3>
-        <div className="uni-row uni-meta"><progress max="100" value={history?.percent || 0}/>{history?.percent || 0}%</div>
+        <div className="uni-row uni-meta"><progress aria-label="Course progress" max="100" value={history?.percent || 0}/>{history?.percent || 0}%</div>
         {groups.map((group, i) => <details key={i} open={group.includes(current)}>
           <summary>{i + 1}. {course.modules[i].title}</summary>
           {group.map(s => <a key={s.id} aria-current={current === s ? 'step' : undefined} href={url(s)}>
@@ -109,6 +125,9 @@ export default function Learn() {
             {['javascript-fundamentals', 'sql-basics'].includes(slug) &&
               <a className="uni-link" href={`#/code/${slug}/${current.id}`}><CodeXml size={20}/> Open example in Code Lab</a>}
           </>}
+          {slug === 'javascript-fundamentals' && practice[current.id] &&
+            <div className="lesson-challenge"><a href={'#/challenges/' + practice[current.id]} className="uni-link">Practice this lesson <ArrowRight size={17}/></a></div>}
+          {user && <Notes user={user} key={current.id} path={'learn/' + slug + '/' + current.id}/>}
           {error && <p role="alert">{error}</p>}
           <div className="uni-between uni-actions">
             {user && !done.includes(current.id) ? <button className="uni-btn" disabled={saving} onClick={complete}>

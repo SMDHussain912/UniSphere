@@ -138,7 +138,7 @@ const getPortfolio = asyncHandler(async (req, res, next) => {
     Profile.findOne({ userId: targetUserId }),
     UserLevel.findOne({ userId: targetUserId }),
     UserSkill.find({ userId: targetUserId, verified: true }),
-    ProjectSubmission.find({ userId: targetUserId, status: 'passed' })
+    ProjectSubmission.find({ userId: targetUserId, status: 'passed', ...(isOwnPortfolio ? {} : { shareId: { $exists: true } }) })
       .populate('projectId', 'title slug difficulty skillKeys totalPoints')
       .sort('-updatedAt')
       .limit(20),
@@ -168,6 +168,7 @@ const getPortfolio = asyncHandler(async (req, res, next) => {
     },
     projects: submissions.map((s) => ({
       title: s.projectId?.title,
+      reviewed: s.reviews.length > 0, shareId: isOwnPortfolio ? s.shareId : undefined,
       slug: s.projectId?.slug,
       difficulty: s.projectId?.difficulty,
       skills: s.projectId?.skillKeys || [],

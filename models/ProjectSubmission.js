@@ -49,6 +49,12 @@ const projectSubmissionSchema = new mongoose.Schema(
       required: [true, 'Project ID is required'],
       index: true,
     },
+    invited: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    reviewedAt: Date,
+    explanation: { type: String, maxlength: 1000 },
+    excerpt: { type: String, maxlength: 4000 },
+    shareId: { type: String, index: { unique: true, sparse: true } },
+    rubricVersion: { type: Number, default: 1 },
     repoUrl: {
       type: String,
       default: '',

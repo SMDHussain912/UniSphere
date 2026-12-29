@@ -1,14 +1,9 @@
-import { StatusBar } from 'expo-status-bar';
-import { NavigationContainer } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-
-export default function AppLayout() {
-  return (
-    <NavigationContainer>
-      <Stack>
-        {/* Dashboard and Profile are file-based routes in (app) stack */}
-        {/* Expo Router automatically maps file-based routes to navigation */}
-      </Stack>
-    </NavigationContainer>
-  );
+import { Redirect, Stack } from 'expo-router'
+import { ActivityIndicator } from 'react-native'
+import { useAuth } from '../../hooks/useAuth'
+export default function LearnerLayout() {
+  const { user, loading } = useAuth()
+  if (loading) return <ActivityIndicator/>
+  if (!user) return <Redirect href="/login"/>
+  return <Stack key={user._id} screenOptions={{ title:'UniSphere', headerStyle: {backgroundColor:'#0d1024'}, headerTintColor:'#fff', contentStyle:{backgroundColor:'#07091a'} }}/>
 }

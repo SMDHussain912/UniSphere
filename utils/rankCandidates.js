@@ -35,7 +35,7 @@ function nativeRank(rows, requirements) {
 
 async function rankCandidates(userMap, requirements, calculateMatch) {
   const rows = [...userMap];
-  if (!unavailable && rows.length * requirements.length >= 500) {
+  if (!unavailable && rows.length * requirements.length >= 200000) {
     try { return await nativeRank(rows, requirements); }
     catch (error) {
       if (error.code === 'ENOENT') unavailable = true;

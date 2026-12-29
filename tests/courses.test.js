@@ -229,3 +229,12 @@ describe('Course quizzes', () => {
     expect(unknownQuiz.status).toBe(404);
   });
 });
+it('credits simultaneous lesson completions once and records a single date', async () => {
+  const results = await Promise.all(Array.from({ length: 4 }, () =>
+    request(app).post('/api/v1/courses/sql-basics/lessons/m0-l0/complete')
+      .set('Authorization', 'Bearer ' + token).expect(200)));
+  expect(results.map(r => r.body.data.pointsAwarded).sort()).toEqual([0, 0, 0, 5]);
+  const progress = await CourseProgress.findOne({ userId: user.id });
+  expect(progress.completedLessons).toEqual(['m0-l0']);
+  expect(progress.lessonDates.get('m0-l0')).toBeInstanceOf(Date);
+});

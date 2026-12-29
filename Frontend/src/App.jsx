@@ -18,6 +18,7 @@ import Messages from './pages/Messages/Messages'
 import InternJobs from './pages/internships/InternJobs'
 import Community from './pages/community/Community'
 import Projects from './pages/Projects'
+import Revision from './pages/Revision'
 import ProjectDetail from './pages/ProjectDetail'
 import Exams from './pages/Exams'
 import ExamDetail from './pages/ExamDetail'
@@ -77,6 +78,7 @@ function App() {
 
   if (segs.length === 0) view = <Home />
   else if (a === 'home') view = <Home />
+  else if (a === 'map') view = <Courses home />
   else if (a === 'login') view = <Login />
   else if (a === 'register') view = <Register />
   else if (a === 'profile') view = <Profile />
@@ -95,17 +97,18 @@ function App() {
   else if (a === 'enrollments') view = <MyEnrollments />
   else if (a === 'hall-tickets') view = <MyHallTickets />
   else if (a === 'courses') view = <Courses />
-  else if (a === 'learn') view = b ? <Learn key={path} /> : <Courses />
-  else if (a === 'challenges') view = <Challenges />
-  else if (a === 'code') view = <Suspense fallback={<Loader />}><CodeLab key={path + (user?.id || user?._id || 'guest')} /></Suspense>
+  else if (a === 'learn') view = b ? <Learn slug={b} step={c} key={path + (user?._id || user?.id || "guest")} /> : <Courses />
+  else if (a === 'challenges') view = <Challenges key={path + (user?.id || user?._id || 'guest')} slug={b}/>
+  else if (a === 'code') view = <Suspense fallback={<Loader />}><CodeLab path={path} key={path + (user?.id || user?._id || 'guest')} /></Suspense>
   else if (a === 'skills') view = <SkillsPage />
   else if (a === 'notifications') view = <Notifications />
   else if (a === 'messages') view = id ? <Messages /> : <Messages />
   else if (a === 'internships') view = id ? <InternJobs /> : <InternJobs />
   else if (a === 'community') view = <Community />
+  else if (['review','share'].includes(a) && b) view = <Revision key={path} id={b} shared={a === 'share'}/>
   else if (a === 'projects') {
     if (!b) view = <Projects />
-    else view = <ProjectDetail slug={b} />
+    else view = <ProjectDetail key={path + (user?._id || user?.id || "guest")} slug={b} />
   }
   else if (a === 'leaderboard') view = <Leaderboard />
   else if (a === 'achievements') view = <Achievements />
@@ -131,7 +134,7 @@ function App() {
     <div className="app-layout">
       <Navbar />
       <main className="app-main">
-        <div className="container page-container">{view}</div>
+        <div key={user?._id || user?.id || "guest"} className="container page-container">{view}</div>
       </main>
       <Footer />
     </div>

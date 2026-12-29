@@ -19,7 +19,7 @@ export default function Login() {
     try {
       await login(email, password, captcha)
       const [, target, ...parts] = getPath().split('/')
-      navigate(['learn', 'code', 'projects'].includes(target) ? [target, ...parts].join('/') : '/')
+      navigate(['learn', 'code', 'projects', 'challenges', 'profile', 'review'].includes(target) ? [target, ...parts].join('/') : '/')
     } catch (err) {
       setCaptcha('')
       setCaptchaKey((k) => k + 1)

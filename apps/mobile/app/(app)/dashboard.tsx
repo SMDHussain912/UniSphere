@@ -1,79 +1,50 @@
-import { Button, Text, View, StyleSheet, ActivityIndicator, FlatList, RefreshControl } from 'react-native';
-import { useEffect, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import { useAuth } from '@/hooks/useAuth';
-import { User } from '@/packages/shared-types';
+import { useCallback, useState } from 'react'
+import { Link, useFocusEffect } from 'expo-router'
+import { ScrollView, Text, View, RefreshControl } from 'react-native'
+import { api, useAuth } from '../../hooks/useAuth'
+import { styles as s } from '../../providers/ThemeProvider'
 
-export default function DashboardScreen() {
-  const { user, isLoading, isAuthenticated, login, logout } = useAuth();
-  const navigation = useNavigation();
-  const [users, setUsers] = useState<User[]>([]);
-  const [refreshing, setRefreshing] = useState(false);
-
-  useEffect(() => {
-    if (isAuthenticated && user) {
-      // Fetch user data from API
-    }
-  }, [isAuthenticated, user]);
-
-  const handleRefresh = () => {
-    setRefreshing(true);
-    setUsers(prev => []);
-    setRefreshing(false);
-  };
-
-  if (isLoading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size='large' />
-      </View>
-    );
-  }
-
-  if (!isAuthenticated) {
-    navigation.replace('(auth)/Login');
-    return null;
-  }
-
-  return (
-    <View style={styles.container}>
-      <Text style={styles.header}>Welcome, {user?.firstname}</Text>
-      <FlatList
-        data={users}
-        keyExtractor={(item) => item._id}
-        renderItem={({ item }) => <Text style={styles.listItem}>{item.fullname?.firstname} {item.fullname?.lastname || ''}</Text>}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
-        style={styles.list}
-      />
-      <Button title='Log Out' onPress={logout} color='red' />
-    </View>
-  );
+type Lesson = { course: string; id: string; title: string }
+type Workspace = {
+  resume?: Lesson & { slug?: string }
+  courses: { title: string; slug: string; count: number; done: number; next?: Lesson }[]
+  work: { _id: string; projectId?: { title: string }; reviews: { _id: string; feedback: string; rating: number }[] }[]
 }
+const lessonLink = (item: Lesson) => ({ pathname: '/lesson', params: { course:item.course, id:item.id } })
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  header: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#1a1a2e',
-    margin: 20,
-    textAlign: 'center',
-  },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  listItem: {
-    padding: 10,
-    borderBottomWidth: 1,
-    borderColor: '#eee',
-  },
-  list: {
-    marginHorizontal: 20,
-    marginTop: 20,
-  }
-});
+export default function Dashboard() {
+  const { user } = useAuth()
+  const [data, show] = useState<Workspace | null>(null)
+  const [refresh, reload] = useState(0)
+  const [loading, wait] = useState(true)
+  const [error, report] = useState('')
+  useFocusEffect(useCallback(() => {
+    let live = true
+    wait(true)
+    api<Workspace>('/workspace?refresh=' + refresh).then(result => { if (live) { show(result); report('') } })
+      .catch(e => { if (live) report(String(e)) }).finally(() => { if (live) wait(false) })
+    return () => { live = false }
+  }, [refresh]))
+  const reviews = data?.work.flatMap(w => w.reviews.map(r => ({ ...r, title:w.projectId?.title })))
+  return <ScrollView contentContainerStyle={s.page} refreshControl={<RefreshControl refreshing={loading} onRefresh={() => reload(n => n + 1)}/>}>
+    <Link style={s.label} href="/profile">My profile ↗</Link>
+    <Text style={s.title}>Welcome, {user?.fullname.firstname}</Text>
+    {!!error && <Text style={s.error}>{error} · Pull to retry</Text>}
+    {data?.resume && <View style={s.panel}>
+      <Text style={s.label}>UP NEXT</Text>
+      <Text style={s.heading}>{data.resume.title}</Text>
+      {data.resume.slug ? <Text style={s.body}>Open this challenge in your web workspace.</Text> :
+        <Link style={s.label} href={lessonLink(data.resume)}>Resume lesson →</Link>}
+    </View>}
+    <Text style={s.heading}>My courses</Text>
+    {data?.courses.map(c => <View key={c.slug} style={s.panel}>
+      <Text style={s.heading}>{c.title}</Text>
+      <Text style={s.body}>{c.done} of {c.count} lessons complete</Text>
+      <Link style={s.label} href={{pathname:'/lesson',params:{course:c.slug,id:c.next?.id || ''}}}>{c.next?.title || 'Review course'} →</Link>
+    </View>)}
+    <Text style={s.heading}>Peer feedback</Text>
+    {reviews?.length ? reviews.map(r => <View key={r._id} style={s.panel}>
+      <Text style={s.heading}>{r.title} · {r.rating}/5</Text><Text style={s.body}>{r.feedback}</Text>
+    </View>) : <Text style={s.body}>No feedback yet.</Text>}
+  </ScrollView>
+}

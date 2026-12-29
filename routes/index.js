@@ -38,6 +38,8 @@ router.use('/applications', applicationRoutes);
 router.use('/news', newsRoutes);
 router.use('/exams', examRoutes);
 router.use('/questions', questionRoutes);
+router.use('/workspace', require('./workspaceRoutes'));
+router.use('/challenges', require('./challengeRoutes'));
 router.use('/courses', courseRoutes);
 router.use('/quizzes', quizRoutes);
 router.use('/profiles', profileRoutes);

@@ -1,0 +1,201 @@
+:root[data-theme=dark] {
+  --color-bg: #060815;
+  --color-surface: #101326;
+  --color-border: #272a41;
+  --color-text: #f8f9ff;
+  --color-text-secondary: #b4b8d2;
+  --uni-link: #b9b3ff;
+}
+:root[data-theme] { --uni-purple: #7052ef }
+.uni-width, .app-main .page-container { width: min(1240px, 88%) }
+.uni-header { background: var(--bg); border-color: var(--border) }
+.uni-bar { height: 78px; gap: 4vw }
+.uni-bar nav { gap: clamp(15px,2vw,32px); font-size: 14px }
+.uni-logo { letter-spacing: -.05em }
+.uni-logo img { width: 44px }
+.uni .uni-btn:where(:not(.uni-alt)), .uni-header .uni-btn {
+  background: linear-gradient(115deg,#795afa,#6445d9); color: white;
+  box-shadow: inset 0 1px 1px #ffffff4a, 0 5px 20px #6737ec30;
+}
+.uni-header .uni-btn { border-radius: 50px; min-height: 41px }
+.uni-header .uni-bar nav a[aria-current] { border-color: transparent; position: relative }
+.uni-bar nav a[aria-current]::after { content: ''; height: 2px; background: #9882ff; position: absolute; bottom: 12px; left: 10%; right: 10%; box-shadow: 0 0 10px #ab8cff }
+.app-layout:has(.space-home) { isolation: isolate; position: relative; overflow: clip }
+.app-layout:has(.space-home)::before {
+  content: ''; position: absolute; z-index: -1; left: 0; top: 0; right: 0; height: min(875px,69vw);
+  background: linear-gradient(transparent 62%, #060815),linear-gradient(100deg,#060815ed 0%,#06081599 30%,transparent 65%),url(/cosmos.webp) center 44% / cover;
+}
+.app-layout:has(.space-home) .uni-header { background: #07081550; border-color: #ffffff19 }
+[data-theme=light] .app-layout:has(.space-home)::before { background: radial-gradient(ellipse at 73% 35%,#bdafff,#e8e5ff 35%,transparent 67%) }
+[data-theme=light] .app-layout:has(.space-home) .uni-header { background: #ffffff7d; border-color: var(--border) }
+.app-main .page-container:has(.space-home) { padding-top: 0 }
+.observatory { display: grid; grid-template-columns: 46% 54%; align-items: center; padding: 18px 0 42px; position: relative }
+.intro { z-index: 1; padding: 45px 0 30px }
+.space-tag { display: flex; gap: 10px; align-items: center; font-size: 11px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; color: var(--uni-link) }
+.space-tag svg { fill: currentColor }
+.uni .intro h1 { font-size: clamp(58px,6.3vw,94px); line-height: 1.05; letter-spacing: -.052em; margin: 22px 0; font-weight: 750 }
+.intro h1 em { font-style: normal; color: transparent; background: linear-gradient(108deg,#9fcaff 3%,#998bff 45%,#d799ff 93%); background-clip: text; padding-right: .1em }
+[data-theme=light] .intro h1 em { background-image: linear-gradient(95deg,#3e63c6,#8750d6) }
+.uni .intro p { max-width: 420px; line-height: 1.65; font-size: clamp(16px,1.27vw,19px); margin-bottom: 30px; color: var(--color-text-secondary) }
+.intro .uni-row { gap: 15px; flex-wrap: wrap }
+.uni .intro .uni-btn { font-size: 15px; padding-inline: 23px; min-height: 53px; gap: 11px; border-radius: 14px }
+.uni .intro .space-lab { border: 1px solid #aaa1e359; background: #9998df0e; color: var(--text); box-shadow: none }
+.space-lab svg { color: var(--uni-link) }
+.orrery { position: relative; width: 105%; margin-left: -2.5% }
+.galaxy { position: relative; width: 100%; aspect-ratio: 1.38; touch-action: pan-y; cursor: grab; user-select: none; isolation: isolate }
+.galaxy:active { cursor: grabbing }
+.galaxy::before { content: ''; position: absolute; inset: 4% 5%; background: radial-gradient(ellipse, #8c67ff70, #7349ff25 50%, transparent 70%); z-index: -1 }
+.giant { width: 49%; border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) rotate(var(--tilt,-20deg));
+  box-shadow: -7px -8px 18px #9397ff88, -15px -18px 60px #7068ff77, 6px 5px 45px #5e3ed254;
+  background: radial-gradient(circle at 25% 18%, #d4e8ff,#8e74ff 32%,#22175a 75%,#070822);
+}
+.orbit-line { width: 89.5%; height: 78%; position: absolute; left: 5.25%; top: 11%; border: 1px solid #bba7ff42; border-radius: 50%; transform: rotate(-9deg) }
+.rings { width: 101%; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(var(--tilt,-20deg)); pointer-events: none; filter: drop-shadow(0 1px 7px #b7a8ffab) }
+.rings.far { clip-path: inset(0 0 50% 0); opacity: .76 }
+.rings.near { clip-path: inset(50% 0 0 0); filter: drop-shadow(0 8px 5px #16093980) drop-shadow(0 1px 8px #bb97ff66) }
+.satellite { position: absolute; width: 15%; height: 18%; transform: translate(-50%,-50%); display: grid; justify-items: center; place-content: center; gap: 7px; z-index: 2 }
+.satellite img { width: clamp(38px,4vw,63px); border-radius: 50%; box-shadow: -3px -3px 20px #8b7dff4a; transition: transform .25s; transform: scale(var(--depth)) }
+.satellite span { font-size: 12px; letter-spacing: .01em; font-weight: 650; padding: 4px 12px; background: #0c0f26cc; border: 1px solid #b7baff44; border-radius: 20px; color: white; backdrop-filter: blur(10px) }
+.satellite:hover img, .satellite:focus-visible img { transform: scale(1.3); box-shadow: 0 0 0 6px #aaaaff33 }
+.satellite:hover span, .satellite:focus-visible span { background: #593ec4; border-color: #a6a6fa }
+.orbit-controls { display: flex; gap: 8px; align-items: center; justify-content: center; position: relative; font-size: 12px; color: var(--color-text-secondary); margin-top: -5px }
+.orbit-controls button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50% }
+.orbit-controls button:hover { background: var(--uni-wash) }
+.orbit-controls svg { width: 14px; height: 14px }
+.orbit-controls > svg { width: 19px; height: 19px }
+.space-home .uni-heading { margin-bottom: 22px }
+.space-home .uni-heading h2 { font-size: clamp(24px,2.1vw,31px); font-weight: 720 }
+.space-home .uni-grid,.space-list .uni-grid { gap: 18px }
+.uni-course { position: relative; border-radius: 20px; border-color: color-mix(in srgb, var(--accent) 20%, var(--border)); background: var(--surface) }
+.uni-course .uni-cover { position: relative; height: 115px; overflow: hidden; color: var(--accent); background: radial-gradient(ellipse at 90% 20%,color-mix(in srgb, currentColor 28%, transparent), transparent 77%) }
+.uni-cover::before { content: ''; position: absolute; inset: 0; background: url(/cosmos.webp) center/cover; mix-blend-mode: screen; opacity: .67 }
+.uni-cover img { position: absolute; width: 66%; right: -10%; top: 9%; border-radius: 50%; box-shadow: -5px -2px 32px color-mix(in srgb,currentColor 38%,transparent); transition: transform .6s }
+.uni-course:hover .uni-cover img { transform: rotate(12deg) scale(1.08) }
+.uni-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--surface), transparent 55%) }
+.uni-emblem { position: absolute; z-index: 1; left: 22px; top: 24px; display: grid; place-items: center; height: 46px; font-size: 16px; font-weight: 800 }
+.uni-emblem svg { height: 46px; width: 46px }
+.uni-emblem span { position: absolute }
+.uni-javascript .uni-emblem { width: 41px; height: 41px; font-size: 21px; letter-spacing: -.05em; padding: 0 4px 1px; border-radius: 7px; background: var(--accent); color: #241606; place-items: end }
+.uni-body { padding: 0 21px 22px }
+.uni-body .uni-between span { background: transparent; padding: 0 }
+.uni-body small { color: var(--accent) }
+[data-theme=light] .uni-body small { color: var(--uni-link) }
+[data-theme=light] .uni-emblem:not(.uni-javascript .uni-emblem) { color: #33247c }
+.uni-body h3 { font-size: clamp(17px,1.4vw,21px); font-weight: 700; letter-spacing: -.035em }
+.launchpad { display: grid; grid-template-columns: repeat(3,1fr); margin-top: 34px; gap: 20px }
+.launchpad a { display: flex; gap: 14px; border-top: 1px solid var(--border); padding: 22px 0; align-items: center; font-size: 15px; font-weight: 670 }
+.launchpad svg { width: 20px; color: var(--uni-link) }
+.launchpad svg:last-child { margin-left: auto }
+.launchpad a:hover { color: var(--uni-link) }
+@media(max-width:1190px) {
+ .uni-width,.app-main .page-container { width: 92% }
+ .uni-bar { gap: 22px }
+ .uni-bar nav { gap: 15px; font-size: 13px }
+ .uni .intro .uni-btn { padding-inline: 15px; font-size: 14px }
+ .uni-body { padding-inline: 15px }
+ .uni-emblem { left: 15px }
+}
+@media(max-width:1050px) {
+ .uni-bar nav { display: none }
+ .uni-bar .uni-hamburger { display: flex }
+ .uni .intro h1 { font-size: 6.5vw }
+ .uni .intro p { max-width: 340px }
+ .uni .intro .uni-btn { padding-inline: 12px; gap: 6px; font-size: 13px }
+ .intro .uni-row { gap: 9px }
+}
+@media(max-width:800px) {
+ .observatory { grid-template-columns: 1fr; padding: 0 0 36px }
+ .app-layout:has(.space-home)::before { height: 860px; background-position: 70% 0 }
+ .intro { text-align: center; padding: 40px 0 16px }
+ .uni .intro h1 { font-size: clamp(49px,10.9vw,66px); margin: 13px 0 15px }
+ .uni .intro p { margin: 0 auto 22px; font-size: 15px; max-width: 390px }
+ .intro .uni-row,.intro .space-tag { justify-content: center }
+ .uni .intro .uni-btn { min-height: 46px; padding-inline: 14px }
+ .orrery { width: min(100%,520px); margin: 4px auto 0 }
+ .galaxy { aspect-ratio: 1.31 }
+ .satellite span { font-size: 10px; padding: 2px 7px }
+ .satellite { gap: 4px }
+ .satellite img { width: 32px }
+ .orbit-controls { margin-top: 8px }
+ .launchpad { grid-template-columns: 1fr; gap: 0 }
+ .space-home .uni-heading h2 { font-size: 21px }
+ .uni-cover img { width: min(66%,210px) }
+ .space-home .uni-grid { gap: 16px }
+}
+@media(max-width:365px) {
+ .uni .intro .uni-btn { padding-inline: 8px; font-size: 12px }
+ .uni .intro .uni-btn svg { width: 15px }
+}
+
+.space-home .uni-stats { margin: 0 0 32px; padding: 17px 22px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--color-text-secondary) }
+.uni-stats .next-task { display: inline-flex; align-items: center; gap: 8px; color: var(--uni-link); margin-left: auto }
+.observatory::after {
+  position: absolute; top: 15%; left: 45%; content: ''; width: 3px; height: 3px; border-radius: 50%; background: white; box-shadow:
+    0 0 9px 2px #8876ff, -15vw 26vw 3px #8395ed, -5vw 20vw 1px #dee3ff, -5vw 20vw 10px 3px #8478fd, 40vw 33vw 3px #9baaf7,
+    3vw 7vw 3px #d0c2ff, -35vw -1vw 2px #a6a1e6, 25vw -4vw 3px #f0e6ff, 27vw 38vw 4px #eeeaff,
+    25vw -4vw 9px 3px #8494ff, 38vw -2vw 1px #efeaff, 38vw -2vw 10px 2px #7594ff, 4vw 32vw 3px white, 4vw 32vw 12px 4px #6c63ec;
+  pointer-events: none; z-index: -1;
+}
+.challenges { padding-top: 18px }
+.tasks { display: grid; gap: 18px; margin-block: 32px }
+.task { position: relative; overflow: hidden; border-radius: 20px; border: 1px solid var(--border); display: flex; align-items: center; gap: 36px; padding: 28px 32px 28px 202px; background: var(--surface) }
+.task::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to right,transparent,var(--surface) 72%), url(/cosmos.webp) left 68%/cover; opacity: .75 }
+.task > * { position: relative }
+.task img { position: absolute; width: 208px; left: -40px; top: 16px; border-radius: 50%; box-shadow: -4px -5px 28px #b98ace48; transition: transform .35s }
+.task:hover img { transform: rotate(14deg) scale(1.06) }
+.task:hover { border-color: var(--uni-link) }
+.task h2 { margin: 7px 0 12px; font-size: 25px }
+.task .uni-row { font-size: 14px; gap: 9px }
+.task .uni-row svg:nth-child(2) { margin-left: 10px }
+.task span { margin-left: auto; color: var(--uni-link); font-weight: 750 }
+.playground h1 { margin: 16px 0 24px; font-size: clamp(28px,3.1vw,40px) }
+.playground .uni-workspace { display: grid; grid-template-columns: minmax(280px,35%) minmax(0,1fr) }
+.playground aside { border-right: 1px solid var(--border); padding: clamp(18px,2.4vw,34px); background: linear-gradient(160deg,var(--uni-wash),transparent 42%) }
+.playground aside h3 { margin: 26px 0 10px }
+.playground aside pre { font-size: 13px; background: var(--bg); border-radius: 10px; padding: 13px 15px; margin-bottom: 10px }
+.playground aside strong { color: var(--uni-link); margin-left: 4px }
+.playground aside a { margin-top: 30px }
+.challenge-feedback { padding: 20px; font-size: 14px }
+.challenge-feedback h3 { margin-bottom: 12px }
+.challenge-feedback pre { max-height: 210px; overflow: auto }
+.challenge-editor { min-width: 0 }
+.lesson-challenge { margin: 20px 0 }
+[data-theme=light] .task::before { opacity: .12 }
+@media(max-width:800px) {
+ .observatory::after { display: none }
+ .uni-bar { height: 65px }
+ .space-home .uni-stats { gap: 12px 18px }
+ .uni-stats .next-task { margin-left: 0; width: 100% }
+ .playground .uni-workspace { display: flex; flex-direction: column }
+ .playground aside { border-right: none; border-bottom: 1px solid var(--border); font-size: 14px }
+ .playground aside h3,.playground aside a { margin-top: 14px }
+ .playground .uni-toolbar { gap: 4px }
+ .playground .uni-row { gap: 6px; font-size: 14px }
+ .playground .uni-btn { padding-inline: 10px }
+ .playground .uni-between > a { margin-bottom: 14px }
+ .task { padding: 18px 12px 18px 96px; flex-wrap: wrap; gap: 16px }
+ .task span { margin-left: 0 }
+ .task img { left: -110px; width: 185px }
+ .task h2 { font-size: 20px }
+ .task .uni-row { font-size: 13px }
+}
+@media(prefers-reduced-motion:reduce) {
+ .satellite img,.task img,.uni-cover img { transition: none }
+}
+
+.satellite { min-height: 54px }
+.satellite:focus-visible { outline: none }
+.satellite:focus-visible span { outline: 3px solid var(--text); outline-offset: 3px }
+.satellite img { pointer-events: none }
+.planet-solved { color: #6fe5c6 }
+[data-theme=light] .planet-solved { color: #18644d }
+@media(max-width: 480px) {
+ .uni-bar .uni-tools { gap: 0 }
+ .satellite span { max-width: 82px; font-size: 10px }
+ .task { padding-left: 84px }
+ .task img { left: -118px }
+ .task .uni-row { gap: 5px }
+ .playground .uni-source .uni-between { padding-inline: 10px }
+ .playground .uni-toolbar .uni-btn { gap: 4px }
+ .orbit-controls button { width: 41px; height: 41px }
+}

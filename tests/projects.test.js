@@ -83,7 +83,13 @@ describe('Projects', () => {
     expect(res.body.data.projects.length).toBe(1);
   });
 
+  it('rejects catalog changes from learners', async () => {
+    await request(app).post('/api/v1/projects').set('Authorization', 'Bearer ' + token).send({}).expect(403);
+    await request(app).put('/api/v1/projects/' + projectId).set('Authorization', 'Bearer ' + token).send({ title: 'Other' }).expect(403);
+    await request(app).delete('/api/v1/projects/' + projectId).set('Authorization', 'Bearer ' + token).expect(403);
+  });
   it('creates a project', async () => {
+    await User.updateOne({ _id: userId }, { role: 'admin' });
     const res = await request(app)
       .post('/api/v1/projects')
       .set('Authorization', `Bearer ${token}`)
@@ -99,6 +105,7 @@ describe('Projects', () => {
   });
 
   it('updates a project', async () => {
+    await User.updateOne({ _id: userId }, { role: 'admin' });
     const res = await request(app)
       .put(`/api/v1/projects/${projectId}`)
       .set('Authorization', `Bearer ${token}`)
@@ -108,6 +115,7 @@ describe('Projects', () => {
   });
 
   it('deletes a project', async () => {
+    await User.updateOne({ _id: userId }, { role: 'admin' });
     const res = await request(app)
       .delete(`/api/v1/projects/${projectId}`)
       .set('Authorization', `Bearer ${token}`);
@@ -117,6 +125,7 @@ describe('Projects', () => {
   });
 
   it('validates project fields', async () => {
+    await User.updateOne({ _id: userId }, { role: 'admin' });
     const res = await request(app)
       .post('/api/v1/projects')
       .set('Authorization', `Bearer ${token}`)
@@ -180,23 +189,51 @@ describe('Submissions', () => {
 });
 
 describe('Peer Review', () => {
-  it('adds a review to a submission', async () => {
+  it('keeps revisions private, accepts an invited review once, and supports blocking and reporting', async () => {
     const reviewer = await createUser('Reviewer', '9000000002');
-    const reviewerToken = generateToken(reviewer._id);
-
-    const created = await request(app)
-      .post(`/api/v1/projects/${projectId}/submit`)
-      .set('Authorization', `Bearer ${token}`)
-      .send({ code: 'console.log("Hello")' });
+    const peer = { Authorization: 'Bearer ' + generateToken(reviewer._id) };
+    const owner = { Authorization: 'Bearer ' + token };
+    const created = await request(app).post('/api/v1/projects/' + projectId + '/submit').set(owner)
+      .send({ code: 'console.log("Hello") // private', excerpt: 'console.log("Hello")', explanation: 'First design.' }).expect(201);
     const id = created.body.data._id;
-
-    const res = await request(app)
-      .post(`/api/v1/projects/submissions/${id}/review`)
-      .set('Authorization', `Bearer ${reviewerToken}`)
+    const url = '/api/v1/projects/revisions/' + id;
+    const review = () => request(app).post('/api/v1/projects/submissions/' + id + '/review').set(peer)
       .send({ rating: 5, feedback: 'Excellent work!' });
-    expect(res.status).toBe(200);
-    expect(res.body.data.reviews.length).toBe(1);
-    expect(res.body.data.reviews[0].rating).toBe(5);
+    await review().expect(403);
+    await request(app).get(url).set(peer).expect(403);
+    await request(app).post(url + '/access').set(peer).send({ action: 'share' }).expect(403);
+    const invite = () => request(app).post(url + '/access').set(owner).send({ action: 'invite', email: reviewer.email });
+    await invite().expect(200);
+    const preview = await request(app).get(url).set(peer).expect(200);
+    expect(preview.body.data.excerpt).toBe('console.log("Hello")');
+    expect(preview.text).not.toContain('private');
+    const res = await review().expect(200);
+    expect(res.body.data).toEqual({ rating: 5, feedback: 'Excellent work!' });
+    await review().expect(403);
+    const item = (await request(app).get('/api/v1/projects/submissions/' + id).set(owner)).body.data;
+    const reviewId = item.reviews[0]._id;
+    await request(app).post(url + '/safety').set(owner).send({ action: 'report', reviewId, reason: 'Spam' }).expect(200);
+    await request(app).get('/api/v1/projects/revisions/reports').set(peer).expect(403);
+    await request(app).post(url + '/safety').set(owner).send({ action: 'block', reviewId }).expect(200);
+    await request(app).get(url).set(peer).expect(403);
+    await invite().expect(400);
+  });
+
+  it('shares a passed revision with a revocable link and no raw code', async () => {
+    const owner = { Authorization: 'Bearer ' + token };
+    const created = await request(app).post('/api/v1/projects/' + projectId + '/submit').set(owner)
+      .send({ code: 'console.log("Hello") // private' }).expect(201);
+    const id = created.body.data._id;
+    const url = '/api/v1/projects/revisions/' + id + '/access';
+    const share = () => request(app).post(url).set(owner).send({ action: 'share' });
+    await share().expect(400);
+    await request(app).post('/api/v1/projects/submissions/' + id + '/test').set(owner).expect(200);
+    const link = '/api/v1/projects/revisions/shared/' + (await share().expect(200)).body.data.shareId;
+    const preview = await request(app).get(link).expect(200);
+    expect(preview.text).not.toContain('private');
+    expect(preview.body.data.score).toBe(50);
+    await request(app).post(url).set(owner).send({ action: 'unshare' }).expect(200);
+    await request(app).get(link).expect(404);
   });
 
   it('prevents self-review', async () => {
@@ -229,4 +266,44 @@ describe('Peer Review', () => {
       .send({ rating: 6 });
     expect(res.status).toBe(400);
   });
+});
+
+it('tests study streaks with additional inputs and awards credit once across revisions', async () => {
+  const auth = { Authorization: 'Bearer ' + token };
+  await Project.updateOne({ _id: projectId }, { slug: 'study-streak', testCriteria: [
+    { name: 'Days', points: 25, command: 'javascript' }, { name: 'Minutes', points: 25, command: 'javascript' },
+  ] });
+  async function run(code) {
+    const created = await request(app).post('/api/v1/projects/' + projectId + '/submit').set(auth).send({ code }).expect(201);
+    const result = await request(app).post('/api/v1/projects/submissions/' + created.body.data._id + '/test').set(auth).expect(200);
+    return result.body.data;
+  }
+  expect((await run('function summarize(){ console.log("Days 3"); console.log("Minutes 115") }')).passed).toBe(false);
+  const code = 'function summarize(days){console.log("Days",days.filter(d=>d>=20).length); console.log("Minutes",days.reduce((s,n)=>s+n,0))}';
+  expect((await run(code)).passed).toBe(true);
+  expect((await run(code)).passed).toBe(true);
+  expect((await User.findById(userId)).learningPoints).toBe(50);
+});
+
+it('isolates goals, notes and drafts by user and refuses stale changes', async () => {
+  const url = '/api/v1/workspace';
+  const owner = { Authorization: 'Bearer ' + token };
+  const other = await createUser('Other', '9000000002');
+  const peer = { Authorization: 'Bearer ' + generateToken(other._id) };
+  await request(app).get(url).expect(401);
+  await request(app).put(url + '/goal').set(owner).send({ slug: 'sql-basics' }).expect(200);
+  for (const key of ['learn/sql-basics/m0-l0','challenges/study-days/1']) {
+    const open = (auth, id) => request(app).post(url + '/activity').set(auth).send({ key, userId: id });
+    const edit = () => request(app).put(url + '/activity').set(owner).send({ key, userId, revision: 0, value: 'private draft' });
+    await open(owner, userId).expect(200);
+    await open(peer, userId).expect(403);
+    await edit().expect(200);
+    await edit().expect(409);
+    expect((await open(peer, other.id)).body.data.value).toBe('');
+    expect((await open(owner, userId)).body.data.value).toBe('private draft');
+  }
+  const result = await request(app).get(url).set(owner).expect(200);
+  expect(result.body.data.goal).toBe('sql-basics');
+  expect(result.body.data.resume.path).toBe('challenges/study-days');
+  expect(result.text).not.toContain('private draft');
 });

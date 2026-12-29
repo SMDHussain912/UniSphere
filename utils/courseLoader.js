@@ -80,6 +80,7 @@ const validateCourse = (course, file) => {
   if (!Array.isArray(course.modules) || course.modules.length === 0) {
     fail(file, 'at least one module is required');
   }
+  const ids = new Set();
   course.modules.forEach((moduleItem, moduleIndex) => {
     const mctx = `module ${moduleIndex + 1}`;
     if (!moduleItem || typeof moduleItem !== 'object') {
@@ -96,6 +97,10 @@ const validateCourse = (course, file) => {
       if (!lesson || typeof lesson !== 'object') {
         fail(file, `${lctx} must be an object`);
       }
+      if (!/^m\d+-l\d+$/.test(lesson.id) || ids.has(lesson.id)) {
+        fail(file, `${lctx} needs a unique permanent ID such as m0-l0`);
+      }
+      ids.add(lesson.id);
       if (!lesson.title || typeof lesson.title !== 'string') {
         fail(file, `${lctx} requires a title`);
       }
@@ -119,9 +124,8 @@ const validateCourse = (course, file) => {
 const normalize = (course) => {
   let lessonCount = 0;
   let totalMinutes = 0;
-  course.modules.forEach((moduleItem, moduleIndex) => {
-    moduleItem.lessons.forEach((lesson, lessonIndex) => {
-      lesson.id = `m${moduleIndex}-l${lessonIndex}`;
+  course.modules.forEach(moduleItem => {
+    moduleItem.lessons.forEach(lesson => {
       lessonCount += 1;
       totalMinutes += lesson.durationMinutes || 0;
     });

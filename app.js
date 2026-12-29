@@ -42,7 +42,7 @@ app.use(sanitize);
 
 // ===== REQUEST LOGGING =====
 if (config.nodeEnv === 'development') {
-  app.use(morgan('dev'));
+  app.use(morgan('dev', { skip: req => req.path.includes('/shared/') }));
 }
 
 // ===== SESSION (for captcha only) =====

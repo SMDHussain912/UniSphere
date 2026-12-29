@@ -69,15 +69,16 @@ export default function Portfolio() {
           )}
         </div>
         <div className="portfolio-section">
-          <h2 className="section-title">Recent Projects</h2>
+          <h2 className="section-title">Passed practice projects</h2>
           {projects.length === 0 ? (
             <EmptyState text="No projects completed yet." />
           ) : (
             <div className="projects-list">
-              {projects.map((p) => (
-                <div key={p.slug} className="project-row">
+              {projects.map((p, i) => (
+                <div key={p.slug + i} className="project-row">
                   <div>
-                    <h3 className="project-title">{p.title}</h3>
+                    <h3 className="project-title"><a href={'#/projects/' + p.slug}>{p.title} ↗</a></h3>
+                    <p>{p.reviewed ? 'Peer reviewed' : 'Practice checks passed'} {p.shareId && <a href={'#/share/' + p.shareId}> · Public preview ↗</a>}</p>
                     <div className="project-skills">
                       {(p.skills || []).map((s) => <Badge key={s} kind="info">{s}</Badge>)}
                     </div>

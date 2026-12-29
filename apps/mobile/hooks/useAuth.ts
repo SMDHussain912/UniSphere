@@ -1,94 +1,47 @@
-import { useEffect, useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
-import { Platform, Alert } from 'react-native';
-import { login } from '@/services/api';
+import { createContext, useContext } from 'react'
+import { Platform } from 'react-native'
+import * as SecureStore from 'expo-secure-store'
 
-export interface User {
-  _id: string;
-  fullname: { firstname: string; lastname?: string };
-  email: string;
-  phone?: string;
-  dob?: string;
-  gender?: string;
-  qualification?: string;
-  role: string;
-  active: boolean;
+export type User = { _id: string; email: string; fullname: { firstname: string; lastname: string } }
+export const Auth = createContext<{
+  user: User | null
+  loading: boolean
+  signIn: (path: string, fields: Record<string,string>) => Promise<void>
+  logout: () => Promise<void>
+} | null>(null)
+export const useAuth = () => useContext(Auth)!
+export const endpoint = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api/v1').replace(/\/$/, '')
+const native = Platform.OS !== 'web'
+const tokenKey = 'unisphere.session'
+
+export async function api<T>(path: string, body?: object, method = body ? 'POST' : 'GET'): Promise<T> {
+  const token = native ? await SecureStore.getItemAsync(tokenKey) : null
+  const res = await fetch(endpoint + path, {
+    method, credentials: native && token ? 'omit' : 'include',
+    headers: {
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      ...(!native ? { 'X-Auth-Mode': 'cookie' } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  const payload = await res.json()
+  if (!res.ok) throw new Error(payload.message || 'Request failed')
+  return payload.data
 }
 
-export interface AuthState {
-  user: User | null;
-  isLoading: boolean;
-  isAuthenticated: boolean;
-  login: (credentials: { email: string; password: string; captcha: string }) => Promise<boolean>;
-  logout: () => Promise<void>;
-  refresh: () => Promise<boolean>;
+export async function signIn(path: string, fields: Record<string,string>) {
+  const data = await api<{token?: string; user: Omit<User, '_id'> & { id: string }}>(path, fields)
+  if (native && data.token) await SecureStore.setItemAsync(tokenKey, data.token)
+  return { ...data.user, _id: data.user.id }
 }
 
-export const useAuth = (): AuthState => {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+export async function restore() {
+  if (native && !(await SecureStore.getItemAsync(tokenKey))) return null
+  return (await api<{user: User}>('/auth/me')).user
+}
 
-  // Restore session - check for existing session data
-  // NO longer assume unisphere_token from backend; backend uses HTTP-only cookies
-  useEffect(() => {
-    const restoreSession = async () => {
-      try {
-        // Backend sets HTTP-only cookie on login; session persisted via cookies
-        setIsLoading(false);
-      } catch (error) {
-        console.error('Failed to restore session', error);
-        setIsLoading(false);
-      }
-    };
-    restoreSession();
-  }, []);
-
-  const login = async (credentials: { email: string; password: string; captcha: string }) => {
-    try {
-      const response: { success: boolean; message?: string; user?: User } = await login(credentials);
-      if (response.success && response.user) {
-        // Backend sets HTTP-only cookie on login; session maintained via cookies
-        setUser(response.user);
-        setIsAuthenticated(true);
-        return true;
-      }
-      Alert.alert('Login Failed', response.message || 'Login failed');
-      return false;
-    } catch (error) {
-      Alert.alert('Error', error instanceof Error ? error.message : 'Login failed');
-      return false;
-    }
-  };
-
-  const logout = async () => {
-    // Clear session - backend invalidates HTTP-only cookie
-    try {
-      setUser(null);
-      setIsAuthenticated(false);
-    } catch (error) {
-      console.error('Failed to clear session', error);
-    }
-  };
-
-  const refresh = async () => {
-    // Session persists via HTTP-only cookies; check with backend
-    try {
-      setIsAuthenticated(true);
-      return true;
-    } catch (error) {
-      console.error('Failed to refresh session', error);
-      setIsAuthenticated(false);
-      return false;
-    }
-  };
-
-  return {
-    user,
-    isLoading,
-    isAuthenticated,
-    login,
-    logout,
-    refresh,
-  };
-};
+export async function signOut() {
+  try { await api('/auth/logout', {}) }
+  finally { if (native) await SecureStore.deleteItemAsync(tokenKey) }
+}

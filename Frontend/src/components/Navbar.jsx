@@ -1,93 +1,127 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Search, Sun, Moon, Menu, X, LogOut, ArrowUpRight } from 'lucide-react'
+import {
+  House, BookOpen, CodeXml, Users, UserRound, Layers, Search, Sun, Moon, X, LogOut,
+  ArrowUpRight, LayoutGrid, Telescope, BriefcaseBusiness, GraduationCap, Trophy,
+  FolderGit2, Terminal, MessagesSquare, Bell, Orbit, Shield, Files, Award, IdCard,
+  Newspaper, Radio, ListChecks, Compass, ClipboardList, Star, Sparkles, ChevronDown,
+} from 'lucide-react'
 import { useHashLocation, navigate } from '../router'
 import { useAuth } from '../auth/AuthContext'
 import { useTheme } from '../app/providers/ThemeProvider'
 import { api } from '../api'
 import { STAFF_ROLES } from './UI'
 
-const primary = { '': 'Home', courses: 'Courses', code: 'Code Lab', projects: 'Projects' }
-const extra = {
-  challenges: 'Challenges', exams: 'Exams', results: 'Results', enrollments: 'Enrollments',
-  'hall-tickets': 'Hall tickets', skills: 'Skills', jobs: 'Jobs', internships: 'Internships',
-  applications: 'Applications', portfolio: 'Portfolio', community: 'Community',
-  leaderboard: 'Leaderboard', achievements: 'Achievements', news: 'News', messages: 'Messages',
-  notifications: 'Notifications', profile: 'Profile',
-}
+const main = [['', 'Home', House], ['courses', 'Learn', BookOpen], ['challenges', 'Practice', CodeXml]]
+const groups = [
+  ['Study', [['courses','Courses', BookOpen], ['challenges','Challenges', CodeXml], ['code','Code Lab', Terminal], ['projects','Projects', FolderGit2]]],
+  ['Connect', [['community','Community', Users], ['messages','Messages',MessagesSquare], ['news','News', Newspaper], ['leaderboard','Leaderboard',Trophy]]],
+  ['Career', [['portfolio','Portfolio', Layers], ['jobs','Jobs', BriefcaseBusiness], ['internships','Internships',Compass], ['applications','Applications',Files]]],
+  ['Assessments', [['exams','Exams', GraduationCap], ['enrollments','Enrollments', ClipboardList], ['hall-tickets','Hall tickets', IdCard], ['results','Results', ListChecks]]],
+  ['Personal', [['profile','Profile', UserRound], ['skills','Skills',Sparkles], ['achievements','Achievements',Award], ['notifications','Notifications',Bell]]],
+]
+const desktop = [...main, ['projects', 'Build', Layers]]
+const phone = [...main, groups[1][1][0], groups[4][1][0]]
+const aliases = { home:'', learn:'courses', code:'challenges', review:'projects', share:'projects' }
 
 export default function Navbar() {
   const path = useHashLocation().split('/')[0]
-  const current = path === 'learn' ? 'courses' : path === 'home' ? '' : path
+  const current = Object.hasOwn(aliases, path) ? aliases[path] : path
   const { user, logout } = useAuth()
   const { theme, toggleTheme } = useTheme()
-  const [menu, setMenu] = useState('')
+  const [account, setAccount] = useState(false)
   const [query, setQuery] = useState('')
-  const [courses, setCourses] = useState({})
+  const [courses, setCourses] = useState([])
   const header = useRef(null)
-  const search = useRef(null)
-  const more = STAFF_ROLES.includes(user?.role) ? { ...extra, admin: 'Admin workspace' } : extra
-  const pages = { ...primary, ...more, ...courses }
+  const dialog = useRef(null)
+  const trigger = useRef(null)
+  const input = useRef(null)
+  const staff = STAFF_ROLES.includes(user?.role)
+  const sections = [...groups, ['Workspace', [
+    ['', 'Home', House], ['map', 'Planet map', Orbit],
+    ...(staff ? [['admin','Staff tools',Shield]] : []),
+    ...(!user ? [['login','Sign in',Radio], ['register','Get started',Star]] : []),
+  ]]]
+  const term = query.toLowerCase().trim()
+  const results = [...sections.flatMap(([,items]) => items), ...courses].filter(([route,title]) =>
+    [route, title, desktop.find(([key]) => key === route)?.[1]].join(' ').toLowerCase().includes(term))
 
-  function openSearch() {
-    setMenu('')
+  function open() {
+    setAccount(false)
     setQuery('')
-    search.current.showModal()
+    dialog.current.showModal()
+    input.current.focus()
     api.get('/courses').then(({ data }) => {
-      setCourses(Object.fromEntries(data.courses.map(c => ['learn/' + c.slug, c.title])))
-    }).catch(() => setCourses({}))
+      setCourses(data.courses.map(c => ['learn/' + c.slug, c.title, Telescope]))
+    }).catch(() => setCourses([]))
+  }
+  function close() {
+    setAccount(false)
+    dialog.current?.close()
   }
   useEffect(() => {
     function key(event) {
-      if (event.key === 'Escape') setMenu('')
+      if (event.key === 'Escape' && header.current?.querySelector('.uni-small')) {
+        close()
+        trigger.current?.focus()
+      }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        openSearch()
+        if (dialog.current.open) close()
+        else open()
       }
     }
     function outside(event) {
-      if (!header.current?.contains(event.target)) setMenu('')
+      if (!header.current?.contains(event.target)) setAccount(false)
     }
+    window.addEventListener('hashchange', close)
     window.addEventListener('keydown', key)
     document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
     return () => {
+      window.removeEventListener('hashchange', close)
       window.removeEventListener('keydown', key)
       document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
     }
   }, [])
 
-  function links(items) {
-    return Object.entries(items).map(([route, title]) =>
-      <a key={route} href={'#/' + route} aria-current={route === current ? 'page' : undefined}
-        onClick={() => { setMenu(''); search.current.close() }}>{title}</a>)
+  function links(items, primary = false) {
+    return items.map(([route, title, Icon]) =>
+      <a key={route} href={'#/' + (route === 'profile' && !user ? 'login/profile' : route)}
+        aria-current={route === (primary ? current : path) ? 'page' : undefined} onClick={close}>
+        <Icon size={18} aria-hidden="true"/>{title}</a>)
   }
-  const matches = Object.entries(pages).filter(([, title]) => title.toLowerCase().includes(query.toLowerCase().trim()))
   return <header className="uni-header" ref={header}>
-    <div className="uni-width uni-bar">
-      <a href="#/" className="uni-logo" onClick={() => setMenu('')}><img src="/favicon.svg" alt="" />UniSphere</a>
-      <nav aria-label="Main">{links(primary)}
-        <button aria-expanded={menu === 'more'} onClick={() => setMenu(menu === 'more' ? '' : 'more')}>More <ChevronDown size={15}/></button>
+    <div className="uni-width uni-bar command-bar">
+      <a href="#/" className="uni-logo" onClick={close}><img src="/favicon.svg" alt="" />UniSphere</a>
+      <nav aria-label="Main" className="orbit-dock">{links(desktop, true)}
+        <button aria-label="Explore all pages" aria-haspopup="dialog" onClick={open}
+          className={desktop.some(([r]) => r === current) ? '' : 'in-section'}><LayoutGrid size={17}/>Explore</button>
       </nav>
       <div className="uni-tools">
-        <button aria-label="Search pages and courses" className="uni-icon" onClick={openSearch}><Search/></button>
+        <button aria-label="Search pages and courses" title="Search (Ctrl / ⌘ K)" className="uni-icon launch-search" onClick={open}><Search/></button>
         <button aria-label="Toggle color theme" className="uni-icon" onClick={toggleTheme}>{theme === 'dark' ? <Sun/> : <Moon/>}</button>
-        {user ? <button className="uni-account" aria-expanded={menu === 'account'} onClick={() => setMenu(menu === 'account' ? '' : 'account')}>
-          {user.fullname?.firstname || 'Account'} <ChevronDown size={15}/></button> :
+        <button aria-label="Explore all pages" className="uni-icon launch-phone" aria-haspopup="dialog" onClick={open}><LayoutGrid/></button>
+        {user ? <button ref={trigger} className="uni-account" aria-label="Account menu" aria-expanded={account}
+          onClick={() => setAccount(!account)}><span>{user.fullname?.firstname?.[0] || 'U'}</span><ChevronDown size={15}/></button> :
           <><a href="#/login" className="uni-login">Sign in</a><a className="uni-btn" href="#/register">Get started <ArrowUpRight size={16}/></a></>}
-        <button className="uni-icon uni-hamburger" aria-label="Navigation menu" aria-expanded={menu === 'mobile'} onClick={() => setMenu(menu === 'mobile' ? '' : 'mobile')}>{menu === 'mobile' ? <X/> : <Menu/>}</button>
       </div>
-      {menu && <div className={'uni-dropdown ' + (menu === 'account' ? 'uni-small' : '')}>
-        {menu === 'mobile' && links(primary)}
-        {links(menu === 'account' ? { profile: 'Profile', notifications: 'Notifications', messages: 'Messages' } : more)}
-        {user && menu !== 'more' && <button onClick={async () => { setMenu(''); await logout(); navigate('/') }}><LogOut size={16}/> Sign out</button>}
-        {!user && menu === 'mobile' && links({ login: 'Sign in', register: 'Get started' })}
+      {account && user && <div className="uni-dropdown uni-small">
+        {links([groups[4][1][0],groups[4][1][3],groups[1][1][1],...(staff ? [['admin','Staff tools', Shield]] : [])])}
+        <button onClick={async () => { close(); await logout(); navigate('/') }}><LogOut size={16}/> Sign out</button>
       </div>}
     </div>
-    <dialog ref={search} className="uni-search" aria-label="Find a page or course">
-      <div className="uni-row"><Search size={20}/><input autoFocus aria-label="Search" placeholder="Find a course or page" value={query}
-        onChange={e => setQuery(e.target.value)} onKeyDown={e => {
-          if (e.key === 'Enter' && matches.length) { search.current.close(); navigate(matches[0][0]) }
-        }}/><button className="uni-icon" aria-label="Close search" onClick={() => search.current.close()}><X/></button></div>
-      {matches.length ? links(Object.fromEntries(matches)) : <p>No matches found.</p>}
+    <nav aria-label="Mobile" className="phone-dock">{links(phone, true)}</nav>
+    <dialog ref={dialog} className="launcher" aria-label="Explore UniSphere" onClick={e => { if (e.target === dialog.current) close() }}>
+      <div>
+        <div className="launch-head uni-row"><Search size={22}/><input ref={input} aria-label="Search" placeholder="Find a page or course" value={query}
+          onChange={e => setQuery(e.target.value)} onKeyDown={e => {
+            if (e.key === 'Enter' && term && results.length) { close(); navigate(results[0][0] === 'profile' && !user ? 'login/profile' : results[0][0]) }
+          }}/><kbd>Ctrl / ⌘ K</kbd><button className="uni-icon" aria-label="Close search" onClick={close}><X/></button></div>
+        {term ? <div className="launch-results">{results.length ? links(results) : <p role="status">No matches found.</p>}</div> :
+          <div className="launch-grid">{sections.map(([name, items]) => <section key={name}>
+            <h2>{name}</h2>{links(items)}</section>)}</div>}
+      </div>
     </dialog>
   </header>
 }

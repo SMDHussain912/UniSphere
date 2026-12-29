@@ -19,12 +19,15 @@
   },
   "scripts": {
     "start": "node server.js",
+    "lab:worker": "node scripts/labService.js",
     "dev": "nodemon server.js",
     "seed": "node scripts/seed.js",
     "test": "jest --runInBand --forceExit",
     "test:watch": "jest --watch --forceExit",
     "build:rust": "rustc --edition=2021 -O native/rank.rs -o native/rank",
-    "seed:projects": "node scripts/seedProjects.js"
+    "seed:projects": "node scripts/seedProjects.js",
+    "setup": "node scripts/setup.js",
+    "doctor": "node scripts/setup.js --check"
   },
   "dependencies": {
     "@runno/sandbox": "0.10.3",

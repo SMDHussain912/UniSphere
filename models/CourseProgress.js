@@ -14,6 +14,7 @@ const courseProgressSchema = new mongoose.Schema(
       trim: true,
       lowercase: true,
     },
+    lessonDates: { type: Map, of: Date, default: {} },
     completedLessons: {
       type: [String],
       default: [],

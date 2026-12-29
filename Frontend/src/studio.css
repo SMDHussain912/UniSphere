@@ -70,37 +70,15 @@ button:disabled { cursor: not-allowed; opacity: .55 }
 .uni h1 { margin-block: 10px 20px; font-size: clamp(32px,4vw,44px) }
 .uni h2 { font-size: clamp(24px,2.4vw,30px) }
 .uni p { color: var(--color-text-secondary); line-height: 1.75 }
-.uni-hero {
-  isolation: isolate; position: relative; overflow: hidden; border-radius: 28px;
-  background: radial-gradient(ellipse 48% 118% at 76% 66%,#885dff 0%,#5635c0 50%,transparent 100%),linear-gradient(112deg,#201445,#382286 72%,#4b2bab);
-  color: white; padding: clamp(32px,3.3vw,52px) 5%;
-}
-.uni-hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(#ffffff3d 1px,transparent 1px) 0 0/24px 24px; mask-image: linear-gradient(to right,transparent 24%,black) }
-.uni-hero img { position: absolute; z-index: -1; width: 50%; max-height: 98%; top: 50%; right: 2%; transform: translateY(-50%) }
-.uni-copy { max-width: 52% }
 .uni-kicker { color: var(--uni-link); text-transform: uppercase; font-size: 11px; letter-spacing: .15em; font-weight: 800; gap: 9px }
-.uni-hero .uni-kicker { color: #ece7ff }
-.uni-kicker span { width: 8px; height: 8px; background: #c3fc95; border-radius: 50%; box-shadow: 0 0 0 4px #d5ffaa19 }
-.uni-hero h1 { color: white; font-size: clamp(42px,4.6vw,65px); letter-spacing: -.055em; line-height: 1.08; margin: 18px 0; overflow-wrap: anywhere }
-.uni-hero em { color: #c7ff99; font-style: normal }
-.uni-hero p { color: #e2dcfc; max-width: 430px; font-size: 16px; line-height: 1.65; margin-bottom: 26px }
-.uni-hero .uni-btn { min-height: 49px; background: #fff; color: #26184c; padding-inline: 22px }
-.uni-hero .uni-glass { border: 1px solid #ffffff5c; background: #ffffff12; color: white }
-.uni-grid,.uni-shortcuts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px }
-.uni-shortcuts { margin: 20px 0 40px }
-.uni-shortcuts a,.uni-course,.uni-panel,.uni-workspace,.uni-filters label,.uni select,.uni-save input,.uni-results textarea {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--uni-shadow);
-}
-.uni-shortcuts a,.uni-course { transition: transform .2s, box-shadow .2s }
-.uni-shortcuts a:hover,.uni-course:hover { transform: translateY(-3px); box-shadow: 0 10px 25px #37287716; border-color: #a994fa }
-.uni-shortcuts a { padding: 15px 18px; display: flex; align-items: center; gap: 13px; font-size: 15px; font-weight: 750; border-radius: 16px }
-.uni-shortcuts a > svg,.uni-build svg:last-child { margin-left: auto; color: var(--color-text-muted) }
-.uni-shortcuts i { display: grid; place-items: center; width: 41px; height: 41px; border-radius: 12px; background: #f0eaff; color: #7647da }
-.uni-shortcuts a:nth-child(2) i { color: #3065cd; background: #e4efff }
-.uni-shortcuts a:nth-child(3) i { color: #188364; background: #d8f8e8 }
-.uni-shortcuts a:nth-child(4) i { color: #c55a2f; background: #ffeadf }
+.uni-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px }
 .uni-heading { margin-bottom: 20px }
 .uni-body { padding: 18px }
+.uni-course,.uni-panel,.uni-workspace,.uni-filters label,.uni select,.uni-save input,.uni-results textarea {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--uni-shadow);
+}
+.uni-course { transition: transform .2s, box-shadow .2s }
+.uni-course:hover { transform: translateY(-3px); box-shadow: 0 10px 25px #37287716; border-color: #a994fa }
 .uni-course { overflow: hidden; display: flex; flex-direction: column }
 .uni-body { display: flex; flex: 1; flex-direction: column; gap: 12px }
 .uni-body h3 { font-size: 19px; letter-spacing: -.035em; line-height: 1.4 }
@@ -111,18 +89,6 @@ button:disabled { cursor: not-allowed; opacity: .55 }
 .uni-meta { font-size: 13px; color: var(--color-text-secondary); gap: 6px; margin-top: auto }
 .uni-meta svg { width: 15px; height: 15px }
 .uni-meta svg + svg { margin-left: 10px }
-.uni-cover { position: relative; display: grid; place-items: center; height: 144px; overflow: hidden; background: var(--art,#decaff); color: var(--ink,#7252bf) }
-.uni-javascript { --art: #ffecab; --ink: #a16a02 }
-.uni-react { --art: #c7eaff; --ink: #006cb8 }
-.uni-nodejs { --art: #c1f4da; --ink: #14704d }
-.uni-sql { --art: #e1d5ff; --ink: #7741ce }
-.uni-cover::before { position: absolute; inset: 0; content: ''; background: radial-gradient(currentColor 1px, transparent 1.2px) 0 0/14px 14px; opacity: .16 }
-.uni-orbits,.uni-orbits::after,.uni-orbits::before { width: 230px; height: 90px; position: absolute; border-radius: 100%; border: 1px solid currentColor; transform: rotate(-22deg); opacity: .44 }
-.uni-orbits::before,.uni-orbits::after { content: ''; transform: rotate(48deg); opacity: .65 }
-.uni-orbits::after { width: 12px; height: 12px; top: 30px; left: -5px; background: currentColor; opacity: 1; box-shadow: 194px -111px 0 2px currentColor }
-.uni-emblem { display: grid; place-items: center; width: 86px; height: 86px; border-radius: 22px; background: #ffffffe0; transform: rotate(-9deg); box-shadow: -3px 5px 0 #ffffff91,-4px 9px 0 #ffffff70,0 15px 22px #26146429; font-size: 22px; font-weight: 850 }
-.uni-emblem span { position: absolute }
-.uni-javascript .uni-emblem { background: #ffda34; color: #312704; font-size: 41px; align-items: end; justify-items: end; padding-right: 10px; border-radius: 14px }
 .uni-panel { padding: 25px }
 .uni-build,.uni-stats { margin: 28px 0; font-weight: 750; color: var(--uni-link) }
 .uni-stats { flex-wrap: wrap; gap: 24px; font-size: 14px }
@@ -175,20 +141,14 @@ button:disabled { cursor: not-allowed; opacity: .55 }
 @media (max-width: 1050px) {
   .uni-bar { gap: 22px }
   .uni-bar nav { gap: 16px }
-  .uni-grid,.uni-shortcuts { gap: 12px }
+  .uni-grid { gap: 12px }
   .uni-body { padding: 14px }
-  .uni-shortcuts a { padding: 12px; gap: 8px }
-  .uni-hero .uni-btn { padding-inline: 15px }
   .uni-meta { font-size: 12px }
 }
 @media (max-width: 930px) {
   .uni-bar nav { display: none }
   .uni-bar .uni-hamburger { display: flex }
   .uni-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
-  .uni-shortcuts a > svg { display: none }
-  .uni-hero img { right: 0; width: 47% }
-  .uni-copy { max-width: 58% }
-  .uni-hero h1 { font-size: 40px }
   .uni-reader { grid-template-columns: 235px minmax(0,1fr); gap: 14px }
 }
 @media (max-width: 740px) {
@@ -199,16 +159,6 @@ button:disabled { cursor: not-allowed; opacity: .55 }
   .uni-login,.uni-bar .uni-account,.uni-header .uni-tools .uni-btn { display: none }
   .uni-dropdown { grid-template-columns: repeat(2,minmax(0,1fr)); font-size: 13px }
   .app-main .page-container { padding-block: 18px 36px }
-  .uni-copy { max-width: none }
-  .uni-hero { padding: 28px 23px 0; border-radius: 21px }
-  .uni-hero h1 { font-size: clamp(33px,8.8vw,48px); margin: 13px 0 }
-  .uni-hero p { font-size: 14px; margin-bottom: 18px }
-  .uni-hero img { position: static; width: 100%; transform: none; height: 192px; margin: 8px auto; object-fit: contain }
-  .uni-hero .uni-btn { font-size: 13px; gap: 6px; padding-inline: 12px; min-height: 44px }
-  .uni-hero .uni-row { gap: 8px; flex-wrap: wrap }
-  .uni-shortcuts { grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 26px }
-  .uni-shortcuts a { font-size: 13px; padding: 10px; border-radius: 12px }
-  .uni-shortcuts i { width: 34px; height: 34px; border-radius: 9px }
   .uni-reader,.uni-panes { display: flex; flex-direction: column }
   .uni-reader aside,.uni-reader article { width: 100% }
   .uni-reader article { order: -1; padding: 22px }

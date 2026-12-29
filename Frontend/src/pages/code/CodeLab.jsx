@@ -9,7 +9,6 @@ import { ruby } from '@codemirror/legacy-modes/mode/ruby'
 import { ArrowLeft, Play, RotateCcw, Save, Trash2, Terminal } from 'lucide-react'
 import { api } from '../../api'
 import { useAuth } from '../../auth/AuthContext'
-import { useHashLocation } from '../../router'
 
 const languages = {
   javascript: ['JavaScript', javascript(), 'const skills = ["JavaScript", "SQL", "Python"]\n\nfor (const skill of skills) {\n  console.log("Learning " + skill)\n}'],
@@ -21,18 +20,25 @@ const languages = {
 }
 const fresh = (language = 'javascript') => ({ language, code: languages[language][2], input: '', title: '' })
 
-export default function CodeLab() {
+export default function CodeLab({ path }) {
   const { user } = useAuth()
-  const path = useHashLocation()
   const [, slug, lessonId] = path.split('/')
+  const storage = 'lab:' + (user?._id || user?.id || 'guest') + ':' + path
   const [draft, setDraft] = useState(() => {
     try {
-      const saved = sessionStorage.getItem('guest:' + path)
+      const saved = sessionStorage.getItem('guest:' + path) || sessionStorage.getItem(storage)
       if (saved) return JSON.parse(saved)
     } catch { /* Storage is optional. */ }
     return lessonId ? null : fresh()
   })
   const buffers = useRef(new Map())
+  useEffect(() => {
+    if (!draft) return
+    try {
+      sessionStorage.setItem(storage, JSON.stringify(draft))
+      sessionStorage.setItem(storage + ':' + draft.language, JSON.stringify(draft))
+    } catch { /* Keep editing without persistent storage. */ }
+  }, [draft, storage])
   const [snippets, setSnippets] = useState([])
   const [status, setStatus] = useState('')
   const [result, setResult] = useState(null)
@@ -65,7 +71,9 @@ export default function CodeLab() {
   }
   function switchLanguage(next) {
     buffers.current.set(language, draft)
-    replace(buffers.current.get(next) || fresh(next))
+    let previous
+    try { previous = JSON.parse(sessionStorage.getItem(storage + ':' + next)) } catch { /* optional */ }
+    replace(buffers.current.get(next) || previous || fresh(next))
   }
   async function perform(action) {
     if (busy || !user) return

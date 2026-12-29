@@ -9,6 +9,7 @@ modules:
   - title: Components and JSX
     lessons:
       - title: Your First Component
+        id: m0-l0
         durationMinutes: 14
         content: |
           A React component is a function that returns markup. Component names must start with a capital letter.
@@ -23,6 +24,7 @@ modules:
             return <h1>Hello {name}</h1>
           }
       - title: Props Flow Down
+        id: m0-l1
         durationMinutes: 12
         content: |
           Data in React flows one way, from parent to child through props. A prop is read-only, so children never mutate what they receive. When two components need the same data, lift it to their closest common parent.
@@ -40,6 +42,7 @@ modules:
   - title: State and Hooks
     lessons:
       - title: useState in Practice
+        id: m1-l0
         durationMinutes: 15
         content: |
           useState gives a component memory.
@@ -50,6 +53,7 @@ modules:
         starterCode: |
           const [count, setCount] = useState(0)
       - title: useEffect and Data Fetching
+        id: m1-l1
         durationMinutes: 16
         content: |
           useEffect runs code after render. Give it a dependency array to control when it runs. An empty array means run once after the first render, which is where you fetch data.

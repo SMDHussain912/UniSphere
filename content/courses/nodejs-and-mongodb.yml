@@ -9,12 +9,14 @@ modules:
   - title: Node and Express Foundations
     lessons:
       - title: Modules and npm
+        id: m0-l0
         durationMinutes: 12
         content: |
           Node runs JavaScript outside the browser. Every file is a module: export with module.exports and import with require.
 
           CommonJS is what this platform uses. npm install adds a dependency and records it in package.json, which is your project contract.
       - title: Routing and Middleware
+        id: m0-l1
         durationMinutes: 16
         content: |
           An Express app is a pipeline. Each request flows through middleware in order until a handler responds.
@@ -37,6 +39,7 @@ modules:
   - title: MongoDB with Mongoose
     lessons:
       - title: Documents and Collections
+        id: m1-l0
         durationMinutes: 14
         content: |
           MongoDB stores flexible JSON-like documents in collections. A schema describes shape and rules, and a model is your handle for querying.
@@ -44,6 +47,7 @@ modules:
           const userSchema = new mongoose.Schema({ email: { type: String, unique: true } })
           const User = mongoose.model("User", userSchema)
       - title: Queries and Indexes
+        id: m1-l1
         durationMinutes: 15
         content: |
           find, findOne and findById are your daily drivers. Indexes make queries fast: any field you filter or sort on regularly should be indexed.

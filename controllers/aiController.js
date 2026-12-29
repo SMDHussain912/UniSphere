@@ -135,18 +135,8 @@ const quizGenerate = asyncHandler(async (req, res) => {
 });
 
 const challengeHint = asyncHandler(async (req, res) => {
-  const { challengeId } = req.params;
-  
-  logInfo('Challenge hint request for challenge ' + challengeId);
-  
-  try {
-    const hint = 'Remember to check the problem statement constraints.';
-    
-    return success(res, { hint });
-  } catch (err) {
-    logError('Challenge hint error: ' + err.message);
-    return error(res, { status: 500, message: 'AI service temporarily unavailable' });
-  }
+  const data = await require('../utils/tutor')(req.user.id, req.params.challengeId, req.body);
+  return success(res, { data });
 });
 
 const codeExplain = asyncHandler(async (req, res) => {

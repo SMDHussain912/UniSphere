@@ -6,7 +6,8 @@ const errorHandler = (err, req, res, next) => {
   error.message = err.message;
 
   // Log to console/file
-  logger.error(`${req.method} ${req.originalUrl} - ${err.message}`, {
+  const route = req.originalUrl.replace(/\/shared\/[^/?]+/g, '/shared/[redacted]');
+  logger.error(`${req.method} ${route} - ${err.message}`, {
     stack: err.stack,
   });
 
