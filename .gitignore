@@ -3,3 +3,5 @@ node_modules
 /native/rank
 /native/rank.exe
 /uploads/
+
+__pycache__/

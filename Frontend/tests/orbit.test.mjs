@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 
 test('Orbit Run missions, scoring and movement',()=>{
-  const source=readFileSync(new URL('../public/orbit.js',import.meta.url),'utf8')
+  const source=readFileSync(new URL('../public/orbit/rules.js',import.meta.url),'utf8')+'\n'+readFileSync(new URL('../public/orbit.js',import.meta.url),'utf8')
   const answers=["FFFF","FFFLFFF","FFRFFFFLFF","DDLDRD","DDLLDDF","TRTTLT","TTRTTRTTRTRT","DRTLDRTLD"]
   const {missions,trace,readProgress,starsFor,route,dailyMission,updateDaily,sectors,checkRepair,pilotRank}=runInNewContext(
     source+'\n;({missions,trace,readProgress,starsFor,route,dailyMission,updateDaily,sectors,checkRepair,pilotRank})'
@@ -51,7 +51,7 @@ test('Orbit Run missions, scoring and movement',()=>{
 })
 
 test('Pause, rewind, switch missions and restore a daily program',()=>{
-  const source=readFileSync(new URL('../public/orbit.js',import.meta.url),'utf8')
+  const source=readFileSync(new URL('../public/orbit/rules.js',import.meta.url),'utf8')+'\n'+readFileSync(new URL('../public/orbit.js',import.meta.url),'utf8')
   const html=readFileSync(new URL('../public/orbit.html',import.meta.url),'utf8')
   const ids=Object.fromEntries([...html.matchAll(/ id="(\w+)"/g)].map(m=>[m[1],{
     style:{setProperty(){}},classList:{toggle(){},remove(){}},focus(){},append(){},add(){},setAttribute(){},scrollIntoView(){},

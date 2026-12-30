@@ -174,10 +174,33 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#8a74ff,#67ffe
 @keyframes float{50%{transform:translateY(-6px) rotate(6deg)}}
 @media(max-width:850px){#worlds{grid-template-columns:repeat(2,minmax(0,1fr))}#combat{grid-template-columns:1fr;gap:8px}#planet{width:70px;float:right;margin:4px 0 8px 12px}#combat .row{flex-wrap:wrap}}
 @media(max-width:550px){.pilotbar{gap:8px;padding:8px 0}.pilotbar strong{font-size:13px}#launchmap,#battle{font-size:13px;padding:10px}#badges{display:none}.pilotbar progress{order:5;width:100%;flex:auto;height:6px}.world{padding:8px}.world img{width:75px}#atlas h3{font-size:16px}#worlds{gap:7px}.world button{font-size:12px}#patch{font-size:13px;padding:10px}}
+#board.spatial:before,#board.spatial>:not(canvas){display:none}
+#board.spatial{aspect-ratio:1.1;background:linear-gradient(140deg,#19144266,#09092080),url('/cosmos.webp') center/cover}
+#flight{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:pan-y}
+#flight:active{cursor:grabbing}
+#camera:not([hidden]),#camera label{display:flex;align-items:center;gap:10px}
+#camera{margin-top:12px;font:600 13px system-ui;color:#ccd0ec}
+#camera label{flex:1;min-width:0}
+#yaw{width:100%;min-width:0;accent-color:var(--mint);cursor:ew-resize}
+#camera button{padding:8px 10px;min-height:38px}
+#flat[aria-pressed=true]{color:var(--mint);border-color:currentColor}
+#program{background:repeating-linear-gradient(0deg,transparent 0 23px,#7576ac13 23px 24px),#080b1d}
+#keys button{background:linear-gradient(#353265,#211f46);box-shadow:0 3px 0 #09091e}
+#keys b{color:var(--mint)}
+#keys button:active{transform:translateY(2px)}
+#play:enabled{box-shadow:0 0 24px #6fffe326}
+#size,#meter,#score{font-family:ui-monospace,monospace}
+@media(max-width:790px){
+ #camera{margin-top:4px;font-size:12px}
+ #camera button{padding:5px 7px;min-height:34px}
+ #camera:not([hidden]),#camera label{gap:5px}
+ #board.spatial{width:min(100%,42svh)}
+ .stage:has(details[open]){position:static}
+}
 </style>
 </head>
 <body>
-<main>
+<main id="console" inert>
 <header><a href="/#/"><img alt="" src="/favicon.svg">UniSphere</a><div class="row"><span id="score"></span><button id="sound">Sound off</button></div></header>
 <nav aria-label="Missions"><h1>Orbit <em>Run</em></h1><div id="levels"></div><div class="daily"><button id="daily">Daily flight</button><span id="streak"></span></div></nav>
 <section class="pilotbar" aria-label="Pilot progress">
@@ -190,6 +213,7 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#8a74ff,#67ffe
 <section class="stage" aria-label="Flight grid">
 <div class="row"><span id="num" class="label"></span><span id="meter"></span></div>
 <div id="board" role="img" aria-label="Seven by seven grid" aria-describedby="location description">
+<canvas id="flight" hidden aria-hidden="true"></canvas>
 <svg class="trail" viewBox="0 0 7 7"><polyline id="path" fill="none" stroke="#75f8e3" stroke-width=".055" stroke-dasharray=".1 .08"/></svg>
 <div id="pieces"></div>
 <svg id="ship" viewBox="0 0 64 64" aria-hidden="true">
@@ -199,6 +223,7 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#8a74ff,#67ffe
 <path fill="#bcb6ff" d="M32 1V42L47 47Z"/>
 <path fill="#282260" d="M32 15L24 34 32 31 40 34Z"/>
 </svg></div>
+<div id="camera" hidden><button id="flat" aria-pressed="false">Top view</button><label>Rotate <input id="yaw" type="range" min="-45" max="45" value="-18"></label><button id="center">Reset view</button></div>
 <details><summary>Flight coordinates</summary><div id="location"></div><div id="description"></div></details>
 </section>
 <section class="panel">
@@ -214,14 +239,14 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#8a74ff,#67ffe
 <button id="hint">Hint</button></div>
 <div role="status" id="status"></div>
 <button id="bossInvite" class="boss" hidden>Sector cleared · Battle boss →</button>
-<details><summary>How to fly</summary>Read the ship’s nose to find its direction. Add commands in order. Select a numbered command to remove it. Step executes one movement at a time, even inside loops. Pause to inspect a line, then rewind one movement with Back. Hint shows one possible next command from the current tile. Editing restarts the flight. The daily puzzle refreshes at midnight UTC when you reopen it. You can cross the beacon early. Collect every crystal and finish there to win.</details>
+<details><summary>How to fly</summary>Use ↑ to fly, ← and → to turn, 2 or 3 for loops, and Backspace to undo. Press Space outside controls to run or pause. Read the ship’s nose to find its direction. Add commands in order. Select a numbered command to remove it. Step executes one movement at a time, even inside loops. Pause to inspect a line, then rewind one movement with Back. Hint shows one possible next command from the current tile. Editing restarts the flight. The daily puzzle refreshes at midnight UTC when you reopen it. You can cross the beacon early. Collect every crystal and finish there to win.</details>
 </section></div>
-<footer><span id="save">Stars saved in this browser</span><a href="/#/learn/javascript-fundamentals/m0-l2">Learn about loops ↗</a><a href="/#/challenges/study-days">Try a coding challenge ↗</a></footer>
+<footer><span id="save" role="status">Guest · Saved in this browser</span><button id="retry" hidden>Retry</button><a href="/#/learn/javascript-fundamentals/m0-l2">Learn about loops ↗</a><a href="/#/challenges/study-days">Try a coding challenge ↗</a></footer>
 <dialog id="atlas" aria-label="Orbit Run campaign">
 <div class="row"><span class="label">Orbit Run · Campaign</span><button id="closemap">Close</button></div>
 <div id="mapview">
 <h2>Choose your sector</h2>
-<p>Complete two flights to unlock each coding boss. Each star adds 10 XP. Each boss awards 40 XP once. Your pilot rank is saved in this browser, separate from course grades.</p>
+<p>Complete two flights to unlock each coding boss. Each star adds 10 XP. Each boss awards 40 XP once. Sign in for campaign sync. Guest progress and daily streaks stay on this device. XP is separate from grades.</p>
 <div id="worlds"></div>
 </div>
 <div id="bossview" hidden>
@@ -238,5 +263,7 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#8a74ff,#67ffe
 </section></div></div></dialog>
 <dialog id="results"><div class="label">Expedition complete</div><h2 id="total"></h2><p>Eight flights complete. Put the same logic to work in a coding challenge or replay a flight for more stars.</p><div class="row"><button id="again">Play again</button><a href="/#/challenges">Practice code →</a></div></dialog>
 </main>
+<script src="/orbit/rules.js"></script>
+<script src="/orbit/scene.js"></script>
 <script src="/orbit.js"></script>
 </body></html>

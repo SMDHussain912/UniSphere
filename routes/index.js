@@ -33,6 +33,7 @@ const chatRoutes = require('./chatRoutes');
 const communityRoutes = require('./communityRoutes');
 
 router.use('/auth', authRoutes);
+router.use('/orbit', require('./orbitRoutes'));
 router.use('/jobs', jobRoutes);
 router.use('/applications', applicationRoutes);
 router.use('/news', newsRoutes);

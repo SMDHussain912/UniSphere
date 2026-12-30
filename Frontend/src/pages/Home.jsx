@@ -10,6 +10,14 @@ export default function Home() {
 }
 
 function Dashboard({ user }) {
+  const [pilot, setPilot] = useState(null)
+  useEffect(() => {
+    let active = true
+    api.get('/orbit').then(data => {
+      if (active && data.pilot) setPilot(data)
+    }).catch(() => { /* The workspace also works without the game server. */ })
+    return () => { active = false }
+  }, [])
   const [model, setModel] = useState(null)
   const [retry, setRetry] = useState(0)
   const [error, setError] = useState('')
@@ -48,7 +56,7 @@ function Dashboard({ user }) {
   return <div className="uni dashboard">
     <div className="uni-between dash-title">
       <div><div className="uni-kicker"><Orbit size={16}/>My workspace</div><h1>{started ? 'Welcome back' : 'Welcome'}, {user.fullname?.firstname || 'learner'}</h1></div>
-      <div className="uni-row"><a className="uni-btn" href="/orbit.html">▶ Orbit Run</a>
+      <div className="uni-row"><a className="uni-btn" href="/orbit.html">▶ Orbit Run{pilot && <span>· {pilot.title} · {pilot.xp} XP</span>}</a>
       <a href="#/map" className="uni-link">Explore planet map <ArrowUpRight size={17}/></a></div>
     </div>
     {failure}
