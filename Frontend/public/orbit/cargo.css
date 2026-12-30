@@ -1,0 +1,103 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#a9b4fb36;--mint:#7bf8de;--gold:#ffc166;--ink:#10132b;--dim:#b6bedb}
+body{margin:0 auto;padding:0 5vw;max-width:1320px;min-height:100vh;background:linear-gradient(115deg,#060819ee,#100d27ca),url(/cosmos.webp) center/cover fixed,#080a1a;color:#f5f5ff;font:16px/1.45 system-ui,sans-serif}
+header,footer,.strip,.actions,.camera,.title,nav,.example,#snippets,.brand,.pilot,.tag,.camera label{display:flex;align-items:center;gap:10px}
+header,footer{padding:17px 0;gap:18px;font-size:14px}
+header{border-bottom:1px solid var(--edge)}
+.brand{font-size:19px;letter-spacing:-.04em;margin-right:auto;color:white}
+a{color:var(--mint);text-decoration:none;font-weight:700}
+a:hover{text-decoration:underline}
+button{font:inherit;font-weight:650;cursor:pointer;color:inherit;padding:9px 14px;border:1px solid var(--edge);background:#26294a;border-radius:10px}
+button:hover:enabled{border-color:var(--mint);background:#30375c}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.title,.strip,.example,footer{justify-content:space-between}
+.title{margin:22px 0 25px;gap:24px}
+h1,h2,p,pre{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.1}
+h1{font-size:clamp(36px,4vw,54px)}
+h2{font-size:clamp(28px,3vw,39px);margin:10px 0}
+em,#xp,#reward,.tag{font-style:normal;color:var(--gold)}
+nav{flex:1;max-width:500px;gap:6px}
+nav button{flex:1;padding:9px 0;font:700 16px monospace;background:#171931;min-height:44px}
+nav button[aria-current]{border-color:var(--gold);background:#523328}
+.pilot{flex-direction:column;gap:1px;align-items:end;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:20px;align-items:start}
+.hangar,.editor{border:1px solid var(--edge);border-radius:24px;background:#10132bf2;padding:clamp(16px,2vw,28px);box-shadow:inset 0 1px #ffffff12,0 16px 45px #02031560}
+.hangar{background:linear-gradient(#0a0c2299,#14133666 48%,#10132b 76%),url(/cosmos.webp) center/cover;overflow:hidden}
+.tag,small,#count,#reward,#save{font:650 13px/1.5 ui-monospace,monospace}
+.tag{text-transform:uppercase;letter-spacing:.11em}
+i{background:var(--mint);box-shadow:0 0 12px var(--mint);height:8px;width:8px;border-radius:50%}
+#dock{display:block;width:100%;height:clamp(360px,33vw,485px);touch-action:pan-y;cursor:grab}
+#dock:active{cursor:grabbing}
+.camera{font-size:13px}
+.camera label{flex:1;min-width:0}
+#turn{width:100%;min-width:0;accent-color:var(--gold)}
+.manifest{border-top:1px solid var(--edge);margin-top:14px;padding-top:12px}
+.grid{display:grid;grid-template-columns:18% repeat(3,1fr);align-items:center;text-align:center;gap:4px;font:700 clamp(12px,1.1vw,15px)/1.9 monospace}
+.grid span{text-align:left;color:var(--dim)}
+.grid div{background:#060a2066;border-radius:5px;overflow-wrap:anywhere}
+#target{margin-top:4px;color:var(--mint)}
+p,small,.camera,details,#save{color:var(--dim)}
+.example{padding:10px 12px;border-left:3px solid var(--gold);background:#ffc3690c;margin:15px 0}
+code{font:600 15px monospace;color:var(--gold);overflow-wrap:anywhere}
+.example button,#snippets button,.camera button{font-size:13px;padding:7px 10px}
+.editor label{font-size:14px;font-weight:650}
+.source{display:flex;background:#080b1c;overflow:hidden;border:1px solid var(--edge);border-radius:12px;margin:9px 0}
+textarea,pre{background:transparent;border:none;resize:none;font:15px/1.65 ui-monospace,monospace;padding:12px 8px;height:159px}
+pre{color:#939cc4;text-align:right;min-width:38px;overflow:hidden;border-right:1px solid var(--edge)}
+textarea{background-repeat:no-repeat;background-attachment:local;background-origin:border-box;width:100%;min-width:0;color:#b3ffed;caret-color:white}
+textarea:focus-visible{outline-offset:-3px}
+#snippets,.actions{gap:6px;flex-wrap:wrap}
+#snippets button{background:#1b1e37;flex:1}
+.actions{margin:16px 0 10px}
+.actions button{min-height:44px;font-size:14px}
+#run,#next{background:var(--gold);color:#161126;flex:1}
+#run:hover,#next:hover{background:#ffda96}
+#status{min-height:44px;font-size:14px;font-weight:600}
+.win,#sound[aria-pressed=true],.done{color:var(--mint)}
+.error{color:#ffacbf}
+details{font-size:14px;margin-top:10px}
+summary{cursor:pointer;color:#d8d9ff}
+details p{margin:8px 0}
+footer{flex-wrap:wrap}
+@media(max-width:950px){
+ body{padding:0 3vw}
+ .layout{gap:12px}
+ .title{flex-wrap:wrap;gap:12px}
+ nav{order:3;flex-basis:100%;max-width:none}
+ .actions button{padding:8px 10px}
+}
+@media(max-width:760px){
+ body{max-width:570px}
+ header{gap:9px;font-size:12px;padding:10px 0}
+ header button{padding:8px}
+ .brand{font-size:16px;gap:5px}
+ .brand img{width:25px}
+ .title{margin:12px 0}
+ .layout{display:block}
+ .hangar,.editor{padding:12px;border-radius:16px}
+ .editor{margin-top:10px}
+ #dock{height:min(74vw,35svh)}
+ .manifest{padding-top:6px;margin-top:8px}
+ .manifest strong,.tag,small,#count,#reward{font-size:12px}
+ .grid{line-height:1.6}
+ .example button,#snippets button{padding:8px 6px}
+ textarea{font-size:16px}
+ textarea,pre{height:132px;line-height:25px}
+ .actions button{padding:8px}
+ #status{min-height:0}
+}
+@media(max-width:760px) and (min-height:600px){
+ .hangar{position:sticky;top:-42px;z-index:1;background-color:#0d1029;box-shadow:0 8px 20px #060817cc}
+ #dock{height:min(68vw,28svh)}
+ .editor :is(button,textarea,summary){scroll-margin-top:calc(28svh + 164px)}
+}
+.picker,#bays{display:flex;align-items:center;gap:5px}
+.picker{justify-content:space-between;font-size:13px;margin:0 0 10px}
+#bays button{padding:5px 12px;min-height:36px;font:700 15px monospace}
+#bays button[aria-pressed=true]{background:var(--gold);color:#141126}
+@media(max-width:760px) and (min-height:600px){
+ #dock{height:min(66vw,25svh)}
+ .editor :is(button,textarea,summary){scroll-margin-top:calc(25svh + 208px)}
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cargo Lab · UniSphere</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/orbit/cargo.css">
+</head>
+<body>
+<header><a class="brand" href="/#/"><img src="/favicon.svg" width="33" alt="">UniSphere</a>
+<a href="/orbit.html">Orbit Run ↗</a><button id="sound" aria-pressed="false">Sound off</button></header>
+<main id="lab" inert>
+<div class="title"><h1>Cargo <em>Lab</em></h1><nav id="levels" aria-label="Dispatches"></nav>
+<div class="pilot"><strong id="rank"></strong><span id="xp"></span></div></div>
+<div class="layout">
+<section class="hangar">
+<div class="strip"><span class="tag"><i></i> Loading dock</span><span id="count"></span></div>
+<canvas id="dock" role="img" aria-label="Cargo stacks" aria-describedby="current"></canvas>
+<div class="picker"><span id="prompt">Tap two bays to write a transfer</span><div id="bays"><button>a</button><button>b</button><button>c</button></div></div>
+<div class="camera"><label>Rotate <input id="turn" type="range" min="-48" max="48" value="-23"></label><button id="center">Reset view</button></div>
+<div class="manifest">
+<div class="strip"><strong>Manifest</strong><small>Bottom → top</small></div>
+<div class="grid"><span></span><b>a</b><b>b</b><b>c</b></div>
+<div class="grid" id="current"></div>
+<div class="grid" id="target"></div>
+</div>
+</section>
+<section class="editor">
+<div class="strip"><span id="number" class="tag"></span><span id="reward"></span></div>
+<h2 id="name"></h2><p id="brief"></p>
+<div class="example"><code id="sample"></code><button id="insert">Insert</button></div>
+<div class="strip"><label for="code">Python · List operations</label><small id="limit"></small></div>
+<div class="source"><pre id="numbers" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" maxlength="800" aria-describedby="limit"></textarea></div>
+<div id="snippets"><button data-text="b.append(a.pop())">Transfer</button><button data-text="a.reverse()">Reverse</button><button data-text="for i in range(2):">Loop</button><button id="indent">Indent</button></div>
+<div class="actions"><button id="run">▶ Run</button><button id="back">Back</button><button id="step">Step</button><button id="reset">Reset</button></div>
+<div id="status" role="status"></div>
+<button id="next" hidden></button>
+<details><summary>Hint</summary><p id="hint"></p></details>
+<details><summary>Python guide & controls</summary><p>This lab runs a small subset of Python. Use bays a, b and c. Each list holds crates in order from bottom to top.</p>
+<p><code>b.append(a.pop())</code> moves the top of a to b. Use <code>pop(0)</code> for the bottom. <code>a.reverse()</code> flips a.</p>
+<p><code>for i in range(3):</code> repeats the lines below it three times. Indent with four spaces. Use counts from 1 to 8 and one loop level. Comments starting with # are free.</p>
+<p>Ctrl or ⌘ + Enter runs or pauses. Step executes one operation. Back undoes one operation. Editing restarts the simulation. Reset restores the starter code.</p></details>
+</section>
+</div>
+<footer><span id="save" role="status">Guest · Saved in this browser</span><button id="retry" hidden>Retry</button><a href="/#/code">Open Code Lab ↗</a></footer>
+</main>
+<script src="/orbit/rules.js"></script><script src="/orbit/progress.js"></script>
+<script src="/orbit/cargo.js"></script><script src="/orbit/dock.js"></script><script src="/orbit/lab.js"></script>
+</body></html>

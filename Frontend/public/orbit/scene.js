@@ -1,3 +1,4 @@
+/* exported flightScene */
 // Orthographic projection in tile units. The DOM grid remains available as a top view.
 function flightScene(){
   const get=id=>document.getElementById(id)

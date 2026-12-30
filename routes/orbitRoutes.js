@@ -3,17 +3,21 @@ const mongoose = require('mongoose');
 const { authenticate } = require('../middlewares/authMiddleware');
 const { missions, trace, starsFor, sectors, checkRepair, pilotRank } = require('../Frontend/public/orbit/rules');
 
+const { cargoLevels, runCargo } = require('../Frontend/public/orbit/cargo');
+
 // One record per pilot. Best scores only increase and each badge has one slot.
 const Pilot = mongoose.model('OrbitPilot', new mongoose.Schema({
   _id: mongoose.Schema.Types.ObjectId,
   scores: { type: Map, of: Number },
+  cargo: { type: Map, of: Boolean },
   badges: { type: Map, of: Boolean },
 }));
 
 function snapshot(user, pilot) {
   const best = missions.map((_, i) => pilot?.scores?.get(String(i)) || 0);
   const victories = sectors.map((_, i) => !!pilot?.badges?.get(String(i)));
-  return { pilot: user.id, best, victories, ...pilotRank(best, victories) };
+  const cargo = cargoLevels.map((_, i) => !!pilot?.cargo?.get(String(i)));
+  return { pilot: user.id, best, victories, cargo, ...pilotRank(best, victories, cargo) };
 }
 
 router.get('/', (req, res, next) => {
@@ -25,12 +29,16 @@ router.get('/', (req, res, next) => {
 });
 
 router.post('/', authenticate, async (req, res) => {
-  const { pilot, mission, code, boss, choices } = req.body || {};
+  const { pilot, mission, code, boss, choices, dispatch } = req.body || {};
   if (pilot !== req.user.id) return res.sendStatus(403);
   const current = await Pilot.findById(req.user._id);
-  const { best } = snapshot(req.user, current);
+  const { best, cargo } = snapshot(req.user, current);
   let update;
-  if (Number.isInteger(mission) && missions[mission]) {
+  if (Number.isInteger(dispatch) && cargoLevels[dispatch]) {
+    if (dispatch && !cargo[dispatch - 1]) return res.sendStatus(409);
+    if (!runCargo(cargoLevels[dispatch], code).won) return res.sendStatus(422);
+    update = { $set: { ['cargo.' + dispatch]: true } };
+  } else if (Number.isInteger(mission) && missions[mission]) {
     if (mission && !best[mission - 1]) return res.sendStatus(409);
     const level = missions[mission];
     if (typeof code !== 'string' || code.length > 32 ||

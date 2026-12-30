@@ -1,3 +1,4 @@
+/* global readProgress, moves, missions, trace, dailyMission, starsFor, updateDaily, route, sectors, pilotRank, checkRepair, flightScene, guestCargo, campaignQueue */
 if(typeof document !== 'undefined') {
 const el=id=>document.getElementById(id)
 const today=()=>Math.floor(Date.now()/86400000)
@@ -232,7 +233,7 @@ const repairs=sectors.map(()=>[0,0,0])
 let arena=0
 const unlocked=i=>!!best[2*i]&&!!best[2*i+1]
 function campaign(){
-  const rank=pilotRank(best,victories)
+  const rank=pilotRank(best,victories,cargo)
   el('rank').textContent='Lv '+rank.rank+' · '+rank.title
   el('xp').textContent=rank.xp+' XP'
   el('progress').value=rank.progress
@@ -336,39 +337,8 @@ el('worlds').onclick=e=>{
 }
 
 const scene=typeof flightScene==='function'?flightScene():null
-const pending=[]
-let syncing=false
-function submit(attempt){
-  if(!pilot)return
-  pending.push(attempt)
-  sync()
-}
-async function sync(){
-  if(syncing)return
-  syncing=true
-  el('retry').hidden=true
-  el('save').textContent='Saving campaign…'
-  try{
-    while(pending.length){
-      const response=await fetch('/api/v1/orbit',{
-        method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({pilot,...pending[0]}),keepalive:true,signal:AbortSignal.timeout(10000)
-      })
-      if(!response.ok)throw Error()
-      const result=await response.json()
-      if(result.pilot!==pilot)throw Error()
-      best=best.map((n,i)=>Math.max(n,result.best[i]))
-      victories=victories.map((v,i)=>v||result.victories[i])
-      pending.shift()
-      nav()
-    }
-    el('save').textContent='Campaign synced'
-  }catch{
-    el('save').textContent='Unsaved campaign · Retry before leaving'
-    el('retry').hidden=false
-  }finally{syncing=false}
-}
-el('retry').onclick=sync
+let submit=()=>{}
+let cargo=typeof guestCargo==='function'?guestCargo():[]
 async function start(){
   if(typeof fetch==='function'){
     try{
@@ -379,6 +349,13 @@ async function start(){
         pilot=data.pilot
         best=data.best
         victories=data.victories
+        cargo=data.cargo||[]
+        submit=campaignQueue(pilot,result=>{
+          best=best.map((n,i)=>Math.max(n,result.best[i]))
+          victories=victories.map((v,i)=>v||result.victories[i])
+          cargo=result.cargo
+          nav()
+        })
         el('save').textContent='Campaign synced'
       }
     }catch{el('save').textContent='Account unavailable · Playing as guest'}

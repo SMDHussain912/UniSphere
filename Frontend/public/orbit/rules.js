@@ -1,3 +1,4 @@
+/* global module */
 // Coordinates are column, row. North is zero. Every instruction produces one frame.
 const moves = { F:'Forward', L:'Left', R:'Right', D:'Forward ×2', T:'Forward ×3' }
 const vectors = [[0,-1],[1,0],[0,1],[-1,0]]
@@ -187,11 +188,11 @@ function checkRepair(sector,choices){
     return {args,expected,actual,pass:actual===expected}
   })
 }
-function pilotRank(scores,cleared){
+function pilotRank(scores,cleared,cargo=[]){
   const stars=scores.reduce((sum,n)=>sum+n,0)
-  const xp=stars*10+cleared.filter(Boolean).length*40
-  const rank=Math.min(5,Math.floor(xp/100)+1)
-  return {xp,rank,progress:rank===5?100:xp%100,title:['Cadet','Scout','Navigator','Captain','Commander'][rank-1]}
+  const xp=stars*10+cleared.filter(Boolean).length*40+cargo.filter(Boolean).length*25
+  const rank=Math.min(7,Math.floor(xp/100)+1)
+  return {xp,rank,progress:rank===7?100:xp%100,title:['Cadet','Scout','Navigator','Captain','Commander','Admiral','Fleet master'][rank-1]}
 }
 
-if (typeof module !== 'undefined') module.exports = { missions, trace, starsFor, sectors, checkRepair, pilotRank }
+if (typeof module !== 'undefined') module.exports = { moves, readProgress, dailyMission, updateDaily, missions, trace, starsFor, sectors, checkRepair, pilotRank }

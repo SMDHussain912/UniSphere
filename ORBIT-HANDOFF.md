@@ -1,11 +1,13 @@
-# UniSphere · Orbit Run handoff
+# UniSphere · Orbit Run and Cargo Lab handoff
 
-The game is on `feature/orbit-run`. Keep development on this branch until reviewed for merge.
+The web games are on `feature/orbit-run`. Keep development on this branch until reviewed for merge.
 
 ## Current gameplay
 
 - Eight programming missions, daily puzzles, hints, rewind, variable playback speed and optional synthesized sound effects.
-- Four campaign sectors with JavaScript repair challenges, pilot ranks and badges. Signed-in campaigns sync through `/api/v1/orbit`. The server replays flight programs and checks boss expressions using `Frontend/public/orbit/rules.js`. Atomic best scores and one badge per sector determine XP. Keep this rules file available to the backend when packaging it. Guest campaigns and daily streaks remain local. Drafts use session storage. These rewards are separate from course grades.
+- Four campaign sectors with JavaScript repair challenges, pilot ranks and badges. Signed-in campaigns sync through `/api/v1/orbit`. The server replays flight programs and checks boss expressions using `Frontend/public/orbit/rules.js`. Keep both rules.js and cargo.js from that folder available to the backend when packaging it. Guest campaigns and daily streaks remain local. Drafts use session storage. These rewards are separate from course grades.
+- Cargo Lab at `/cargo.html` teaches Python list operations in eight dispatches. Click a source and destination bay to write a transfer, or edit the Python subset directly. The client and server share the same bounded interpreter for transfers, reversal and single-level range loops. It never runs arbitrary code.
+- Each dispatch awards 25 XP once. A perfect campaign across both games earns 600 XP and the Fleet master rank. The server derives XP from best scores, boss badges and dispatch flags. Account submissions retry on reconnect or reload within the same tab using account-scoped session storage. Close the tab only after the campaign syncs.
 - Drag the 3D board or use the rotation slider. Top view switches to the original grid. Reduced motion disables interpolation. Arrow keys program the ship and 2 or 3 add loops when unlocked.
 - Local checks passed with Chromium at 1360px and 360px, including Web Audio activation, guest play, account sync and repeat rewards. Logic checks cover 366 daily puzzles and all 108 boss answer combinations.
 
@@ -16,16 +18,16 @@ From the repository root, inspect the working tree first and preserve local chan
 ```sh
 git status -sb
 npm ci --prefix Frontend --include=dev
-node --test Frontend/tests/orbit.test.mjs
+node --test Frontend/tests/*.test.mjs
 npm run test:auth --prefix Frontend
 npm run build --prefix Frontend
 npm run dev --prefix Frontend
 ```
 
-Open /orbit.html at the address Vite prints. Check the home and Explore links, mobile layout at 360px, keyboard controls, reduced motion, sound toggle, pause during a loop, rewind across a pickup, daily draft recovery, boss unlocks and repeat rewards. Check the browser console and fix failures before merging. Run `python tests/browser/orbit.py` and `python tests/browser/learning.py` separately. Each requires a production frontend build, backend dependencies, local MongoDB, Playwright, Chromium and free ports 3000 and 4173.
+Open /orbit.html and /cargo.html at the address Vite prints. Check the home and Explore links, mobile layout at 360px, keyboard controls, reduced motion, sound toggle, pause during a loop, rewind across a pickup, daily draft recovery, boss unlocks and repeat rewards. Check the browser console and fix failures before merging. Run `python tests/browser/orbit.py` and `python tests/browser/learning.py` separately. Each requires a production frontend build, backend dependencies, local MongoDB, Playwright, Chromium and free ports 3000 and 4173.
 
 ## Next development work
 
-Extend the playful learning experience across the web and mobile learner journeys. Prioritize durable offline retries. Pending submissions currently stay in memory until synced or the page closes. Preserve guest play, accessibility and optional sound.
+Extend the playful learning experience across the web and mobile learner journeys. Consider extending pending submission recovery across browser restarts. Preserve guest play, accessibility and optional sound.
 
 An earlier cloud workspace became unavailable before its separate learner-pilot changes were committed. Local branch and unreachable commit checks found no matching pilot snapshot. Compare the repository against the intended features, especially native mobile challenge editing and peer reviews, moderation, privacy controls, lesson bookmarks, community threads, and Python and SQL practice. Do not assume those changes are included in this branch.
