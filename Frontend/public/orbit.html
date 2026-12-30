@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit Run · UniSphere</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#7ffbdd;--line:#b6baff30;--gold:#ffdb75}
+body{margin:0;background:linear-gradient(#07091bc7,#08091af7),url('/cosmos.webp') center/cover fixed,#08091a;color:#faf8ff;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+main{max-width:1110px;margin:auto;padding:0 28px 36px}
+header,.row,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+a{color:var(--mint);text-decoration:none;font-weight:700}
+a:hover{text-decoration:underline}
+header a{color:white;font-size:19px;display:flex;align-items:center;gap:9px}
+header img{width:30px}
+button{font:inherit;font-weight:700;color:inherit;border:1px solid var(--line);background:#222344;border-radius:12px;padding:10px 14px;cursor:pointer;transition:background .15s,transform .15s}
+button:hover:enabled{background:#414170;transform:translateY(-2px)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+#sound,#replay{font-size:13px;background:transparent}
+#sound[aria-pressed=true],#meter,.label{color:var(--mint)}
+#score,#total,.win,small{color:var(--gold)}
+#score,#meter{font-weight:800}
+nav{margin:24px 0;gap:20px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,4vw,54px);letter-spacing:-.065em;line-height:1.05}
+h1 em{font-style:normal;color:var(--mint)}
+.label,small{display:block;font:700 12px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+#levels{display:flex;gap:7px;flex:1;max-width:570px}
+#levels button{padding:6px 0 3px;flex:1;min-width:0;background:#161630}
+#levels [aria-pressed=true]{border-color:var(--mint);background:#193444;box-shadow:0 0 22px #57f7dd20}
+small{font-size:9px;letter-spacing:0}
+.layout{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:start}
+.stage,.panel,dialog{padding:20px;background:#10112aeb;border:1px solid var(--line);border-radius:26px;box-shadow:inset 0 1px #ffffff0f,0 18px 55px #03041766}
+.stage .row{margin:0 0 14px}
+#board{position:relative;aspect-ratio:1;isolation:isolate;border:1px solid #798cff69;border-radius:16px;background:linear-gradient(#090d2f90,#1f125083),url('/cosmos.webp') center/cover;overflow:hidden;box-shadow:inset 0 0 40px #090728}
+#board:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#c8cfff30 1px,transparent 1px),linear-gradient(90deg,#c8cfff30 1px,transparent 1px);background-size:calc(100% / 7) calc(100% / 7)}
+#board.success{border-color:var(--mint);box-shadow:0 0 34px #71f5dc36}
+.trail{position:absolute;width:100%;height:100%}
+#pieces i,#ship{position:absolute;width:10%;aspect-ratio:1;transform:translate(-50%,-50%)}
+#pieces .rock{background:radial-gradient(circle at 33% 29%,#483974 9%,transparent 10%),radial-gradient(circle at 60% 60%,#443564 16%,transparent 18%),linear-gradient(145deg,#ccc2ed,#716396 40%,#262044 79%);clip-path:polygon(23% 0,67% 4%,99% 34%,89% 79%,53% 98%,10% 84%,0 34%)}
+#pieces .gem{width:5.6%;background:conic-gradient(from 45deg,#c8fff9,#22e5e9,#147d9b,#76ffda,#fff);transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 14px #51ffdf;animation:pulse 2s ease-in-out infinite}
+.goal{border-radius:50%;border:3px dashed var(--gold);box-shadow:0 0 19px #ffb13f85,inset 0 0 18px #ffb13faa;animation:beacon 14s linear infinite}
+#ship{width:11%;transform:translate(-50%,-50%) rotate(var(--angle));transition:top .33s,left .33s,transform .3s;filter:drop-shadow(0 0 6px #84abff)}
+.flying #jet{animation:pulse .18s infinite alternate}
+.success #ship{filter:drop-shadow(0 0 10px gold)}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes beacon{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes arrival{from{transform:translateY(9px);opacity:.35}}
+.win{animation:arrival .4s ease-out}
+.panel{padding:clamp(16px,2.5vw,30px)}
+h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.04em}
+p,footer,details{color:#babfdb}
+#brief{margin:4px 0 20px}
+#program{display:flex;align-content:start;flex-wrap:wrap;gap:6px;border:1px solid var(--line);background:#080b1d;padding:12px;min-height:104px;border-radius:14px;margin:10px 0 16px;color:#a5acca;font-size:14px}
+#program button{padding:6px 9px;color:white;font:700 15px monospace}
+#program .lit{background:#7844f6}
+#keys{display:flex;gap:7px;margin:10px 0 15px}
+#keys button{flex:1;font-size:12px;padding:9px 3px;background:#252149;min-width:0}
+#keys b{display:block;color:#d5caff;font-size:21px}
+#keys button:hover{border-color:#ab97ff}
+#play,#again{background:var(--mint);color:#071f28;flex:1}
+#play:hover,#again:hover{background:#baffec}
+.actions{gap:6px}
+.actions button{padding:11px;font-size:14px}
+#status{padding:13px 0 0;min-height:57px;font-size:15px;font-weight:600}
+.miss{color:#ffacb2}
+details{margin-top:14px;font-size:14px}
+summary{cursor:pointer}
+footer{margin-top:20px;flex-wrap:wrap;font-size:14px}
+dialog{max-width:min(420px,90%);background:#19183b;padding:30px}
+dialog::backdrop{background:#030417cc}
+dialog p{margin:12px 0 20px}
+@media(max-width:790px){
+main{padding:0 14px 26px;max-width:580px}
+nav{display:block;margin:15px 0}
+#levels{margin-top:12px;gap:4px}
+.layout{grid-template-columns:1fr;gap:12px}
+.stage{padding:12px}
+.panel{padding:16px}
+header{padding:12px 0}
+header a{font-size:16px}
+header img{width:23px}
+header .row{gap:7px;font-size:13px}
+#sound{padding:8px}
+#brief{margin-bottom:10px;font-size:14px}
+#program{min-height:60px;margin-bottom:9px}
+.actions button{padding:10px 7px}
+#keys button{font-size:11px}
+#board.flying{outline:1px solid var(--mint)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="/#/"><img alt="" src="/favicon.svg">UniSphere</a><div class="row"><span id="score"></span><button id="sound">Sound off</button></div></header>
+<nav aria-label="Missions"><h1>Orbit <em>Run</em></h1><div id="levels"></div></nav>
+<div class="layout">
+<section class="stage" aria-label="Flight grid">
+<div class="row"><span id="num" class="label"></span><span id="meter"></span></div>
+<div id="board" role="img" aria-label="Seven by seven grid" aria-describedby="location description">
+<svg class="trail" viewBox="0 0 7 7"><polyline id="path" fill="none" stroke="#75f8e3" stroke-width=".055" stroke-dasharray=".1 .08"/></svg>
+<div id="pieces"></div>
+<svg id="ship" viewBox="0 0 64 64" aria-hidden="true">
+<path id="jet" fill="#68ffed" d="M23 41L32 64 41 41Z"/>
+<path fill="#9586ff" d="M32 3L2 54 32 44 62 54Z"/>
+<path fill="#fff" d="M32 1L17 47 32 42 47 47Z"/>
+<path fill="#bcb6ff" d="M32 1V42L47 47Z"/>
+<path fill="#282260" d="M32 15L24 34 32 31 40 34Z"/>
+</svg></div>
+<details><summary>Flight coordinates</summary><div id="location"></div><div id="description"></div></details>
+</section>
+<section class="panel">
+<div class="label">Flight academy</div><h2 id="name"></h2><p id="brief"></p>
+<div class="row"><strong>Program</strong><span id="size"></span></div>
+<div id="program"></div>
+<div class="row"><span class="label">Commands</span><button id="replay" hidden>Reset ship</button></div>
+<div id="keys"></div>
+<div class="row actions"><button id="undo">Undo</button><button id="clear">Clear</button><button id="step">Step</button><button id="play">▶ Run</button></div>
+<div role="status" id="status"></div>
+<details><summary>How to fly</summary>Read the ship’s nose to find its direction. Add commands in order. Select a numbered command to remove it. Step executes one movement at a time, even inside loops. You can cross the beacon early. Collect every crystal and finish there to win.</details>
+</section></div>
+<footer><span id="save">Stars saved in this browser</span><a href="/#/learn/javascript-fundamentals/m0-l2">Learn about loops ↗</a><a href="/#/challenges/study-days">Try a coding challenge ↗</a></footer>
+<dialog id="results"><div class="label">Expedition complete</div><h2 id="total"></h2><p>Eight flights complete. Put the same logic to work in a coding challenge or replay a flight for more stars.</p><div class="row"><button id="again">Play again</button><a href="/#/challenges">Practice code →</a></div></dialog>
+</main>
+<script src="/orbit.js"></script>
+</body></html>

@@ -48,7 +48,8 @@ function Dashboard({ user }) {
   return <div className="uni dashboard">
     <div className="uni-between dash-title">
       <div><div className="uni-kicker"><Orbit size={16}/>My workspace</div><h1>{started ? 'Welcome back' : 'Welcome'}, {user.fullname?.firstname || 'learner'}</h1></div>
-      <a href="#/map" className="uni-link">Explore planet map <ArrowUpRight size={17}/></a>
+      <div className="uni-row"><a className="uni-btn" href="/orbit.html">▶ Orbit Run</a>
+      <a href="#/map" className="uni-link">Explore planet map <ArrowUpRight size={17}/></a></div>
     </div>
     {failure}
     <div className="dash-grid">

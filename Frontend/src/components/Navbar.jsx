@@ -13,7 +13,7 @@ import { STAFF_ROLES } from './UI'
 
 const main = [['', 'Home', House], ['courses', 'Learn', BookOpen], ['challenges', 'Practice', CodeXml]]
 const groups = [
-  ['Study', [['courses','Courses', BookOpen], ['challenges','Challenges', CodeXml], ['code','Code Lab', Terminal], ['projects','Projects', FolderGit2]]],
+  ['Study', [['orbit','Orbit Run',Orbit], ['courses','Courses', BookOpen], ['challenges','Challenges', CodeXml], ['code','Code Lab', Terminal], ['projects','Projects', FolderGit2]]],
   ['Connect', [['community','Community', Users], ['messages','Messages',MessagesSquare], ['news','News', Newspaper], ['leaderboard','Leaderboard',Trophy]]],
   ['Career', [['portfolio','Portfolio', Layers], ['jobs','Jobs', BriefcaseBusiness], ['internships','Internships',Compass], ['applications','Applications',Files]]],
   ['Assessments', [['exams','Exams', GraduationCap], ['enrollments','Enrollments', ClipboardList], ['hall-tickets','Hall tickets', IdCard], ['results','Results', ListChecks]]],
@@ -87,7 +87,7 @@ export default function Navbar() {
 
   function links(items, primary = false) {
     return items.map(([route, title, Icon]) =>
-      <a key={route} href={'#/' + (route === 'profile' && !user ? 'login/profile' : route)}
+      <a key={route} href={route === 'orbit' ? '/orbit.html' : '#/' + (route === 'profile' && !user ? 'login/profile' : route)}
         aria-current={route === (primary ? current : path) ? 'page' : undefined} onClick={close}>
         <Icon size={18} aria-hidden="true"/>{title}</a>)
   }
@@ -116,7 +116,7 @@ export default function Navbar() {
       <div>
         <div className="launch-head uni-row"><Search size={22}/><input ref={input} aria-label="Search" placeholder="Find a page or course" value={query}
           onChange={e => setQuery(e.target.value)} onKeyDown={e => {
-            if (e.key === 'Enter' && term && results.length) { close(); navigate(results[0][0] === 'profile' && !user ? 'login/profile' : results[0][0]) }
+            if (e.key === 'Enter' && term && results.length) { close(); if (results[0][0] === 'orbit') { window.location.assign('/orbit.html'); return } navigate(results[0][0] === 'profile' && !user ? 'login/profile' : results[0][0]) }
           }}/><kbd>Ctrl / ⌘ K</kbd><button className="uni-icon" aria-label="Close search" onClick={close}><X/></button></div>
         {term ? <div className="launch-results">{results.length ? links(results) : <p role="status">No matches found.</p>}</div> :
           <div className="launch-grid">{sections.map(([name, items]) => <section key={name}>

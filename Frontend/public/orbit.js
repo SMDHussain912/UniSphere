@@ -1,0 +1,207 @@
+// Coordinates are column, row. North is zero. Every instruction produces one frame.
+const moves = { F:'Forward', L:'Left', R:'Right', D:'Forward ×2', T:'Forward ×3' }
+const vectors = [[0,-1],[1,0],[0,1],[-1,0]]
+const missions = [
+  ['First light', 'Collect both crystals and stop at the beacon. Each forward step crosses one tile.', [1,3,1], [5,3], [[2,3],[4,3]], [[3,2],[5,4]], 4, 'F'],
+  ['Change of course', 'A turn rotates the ship in place. Left and right follow the nose of your ship.', [1,5,1], [4,2], [[3,5],[4,3]], [[3,4],[5,5],[2,2]], 7, 'FLR'],
+  ['The switchback', 'Face north, then thread the gap between two asteroid belts.', [1,5,0], [5,1], [[1,3],[5,3]], [[1,2],[2,2],[3,2],[4,2],[2,4],[3,4],[4,4],[5,4]], 10, 'FLR'],
+  ['Twin engines', 'Forward ×2 acts like a loop. It takes two steps but costs one program slot.', [0,4,1], [6,2], [[2,4],[4,4],[4,2]], [[3,3],[5,3],[5,4],[3,2]], 6, 'FLRD'],
+  ['Return signal', 'Reach the far crystal, turn around and return to the beacon.', [1,3,1], [0,3], [[3,3],[5,3]], [[3,2],[3,4],[6,3]], 7, 'FLRD'],
+  ['Slingshot', 'Use three-step loops for long stretches. A loop checks every tile along the way.', [0,6,0], [6,0], [[0,3],[3,3],[6,3]], [[0,2],[1,4],[3,2],[4,4],[5,2]], 6, 'FLRDT'],
+  ['Spiral station', 'Collect crystals along the perimeter before docking in the center.', [0,0,1], [3,3], [[6,0],[6,6],[0,6],[0,3]], [[1,1],[3,1],[5,1],[5,4],[2,5],[1,4],[2,2]], 12, 'FLRDT'],
+  ['Last transmission', 'Combine turns and loops to weave through the last field. Finish on the gold beacon.', [0,6,0], [6,0], [[0,4],[3,4],[3,2],[6,2]], [[0,3],[1,5],[2,3],[4,4],[3,1],[5,3],[5,1],[6,4]], 9, 'FLRDT']
+].map(([name,brief,start,goal,stars,rocks,par,keys])=>({name,brief,start,goal,stars,rocks,par,keys}))
+const same = (a,b) => a[0] === b[0] && a[1] === b[1]
+function trace(level, code) {
+  let [x,y,d] = level.start, remaining = level.stars
+  const frames = [{x,y,d,remaining,pc:-1}]
+  for (let pc=0; pc<code.length; pc++) {
+    const op = code[pc]
+    if (!level.keys.includes(op)) throw Error('Unknown instruction')
+    const count = op==='D' ? 2 : op==='T' ? 3 : 1
+    for (let step=0; step<count; step++) {
+      if (op==='R' || op==='L') d += op==='R' ? 1 : -1
+      else {
+        const [dx,dy] = vectors[(d%4+4)%4]
+        const next = [x+dx,y+dy]
+        const failure = next.some(n=>n<0||n>6) ? 'Left the grid' :
+          level.rocks.some(p=>same(p,next)) ? 'Asteroid in the way' : ''
+        if (failure) return {frames,pc,reason:failure+' at instruction '+(pc+1)+'. Try a turn before this step.'}
+        ;[x,y] = next
+      }
+      const before = remaining.length
+      remaining = remaining.filter(p=>!same(p,[x,y]))
+      frames.push({x,y,d,remaining,pc,pickup:remaining.length<before})
+    }
+  }
+  const reason = remaining.length ? 'Collect every crystal before docking.' :
+    !same(level.goal,[x,y]) ? 'Crystals collected! Finish on the gold beacon.' : ''
+  return {frames,reason,won:!reason}
+}
+function starsFor(level,size) {
+  return size<=level.par ? 3 : size<=level.par+3 ? 2 : 1
+}
+function readProgress(raw) {
+  let list
+  try { list=JSON.parse(raw) } catch { list=[] }
+  return missions.map((_,i)=>[1,2,3].includes(list?.[i])?list[i]:0)
+}
+
+if(typeof document !== 'undefined') {
+const el=id=>document.getElementById(id)
+let best=readProgress('[]'), sound=false, audio, index=0, code='', generation=0, running=false, won=false, level, run, cursor=0
+try {
+  best=readProgress(localStorage.getItem('uni.orbit.v1'))
+  sound=localStorage.getItem('uni.orbit.sound')==='on'
+} catch { el('save').textContent='Session only' }
+function save(){
+  try {
+    localStorage.setItem('uni.orbit.v1',JSON.stringify(best))
+    localStorage.setItem('uni.orbit.sound',sound?'on':'off')
+  } catch { el('save').textContent='Session only' }
+}
+// Short filtered noise bursts for thrust, impact and crystal pickups.
+function fx(kind){
+  if(!sound)return
+  try{
+    audio ||= new AudioContext()
+    if(audio.state==='suspended')audio.resume().catch(()=>{})
+    const length=kind==='win' ? .55 : kind==='crash' ? .28 : .09
+    const b=audio.createBuffer(1,Math.ceil(audio.sampleRate*length),audio.sampleRate)
+    const data=b.getChannelData(0)
+    for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.13*(1-i/data.length)**2
+    const source=audio.createBufferSource(), filter=audio.createBiquadFilter()
+    source.buffer=b
+    filter.type='bandpass'
+    filter.frequency.value=kind==='crash'?220:kind==='step'?700:2200
+    filter.frequency.exponentialRampToValueAtTime(kind==='win'?8500:kind==='gem'?4800:160,audio.currentTime+length)
+    source.connect(filter).connect(audio.destination)
+    source.start()
+  }catch{sound=false;audioLabel()}
+}
+function audioLabel(){
+  el('sound').textContent=sound?'Sound on':'Sound off'
+  el('sound').setAttribute('aria-pressed',String(sound))
+}
+const pos=([x,y])=>'left:'+((x+.5)*100/7)+'%;top:'+((y+.5)*100/7)+'%'
+function paint(f){
+  el('pieces').innerHTML=level.rocks.map(p=>'<i class="rock" style="'+pos(p)+'"></i>').join('')+
+    f.remaining.map(p=>'<i class="gem" style="'+pos(p)+'"></i>').join('')+
+    '<i class="goal" style="'+pos(level.goal)+'"></i>'
+  el('ship').style.cssText=pos([f.x,f.y])+';--angle:'+f.d*90+'deg'
+  el('meter').textContent='◆ '+(level.stars.length-f.remaining.length)+' / '+level.stars.length
+  el('location').textContent='Column '+(f.x+1)+', row '+(f.y+1)+', facing '+['north','east','south','west'][(f.d%4+4)%4]
+  const points=run.frames.slice(0,cursor+1).map(a=>(a.x+.5)+','+(a.y+.5)).join(' ')
+  el('path').setAttribute('points',points)
+}
+function controls(){
+  el('program').innerHTML=Array.from(code,(op,i)=>'<button data-cut="'+i+'" title="Remove instruction '+(i+1)+'" aria-label="Remove '+(i+1)+' '+moves[op]+'">'+(i+1)+' '+symbols[op]+'</button>').join('')||'<span>Add an instruction below</span>'
+  el('size').textContent=code.length+'/32'
+  document.querySelectorAll('[data-op],[data-cut]').forEach(b=>b.disabled=running||(b.dataset.op&&code.length>=32))
+  el('undo').disabled=el('clear').disabled=running||!code
+  el('step').disabled=running||!code||won
+  el('play').disabled=!code
+  el('play').textContent=running?'■ Stop':won?(index===missions.length-1?'View results':'Next mission →'):'▶ Run'
+  el('replay').hidden=!won&&cursor===0
+  el('board').classList.toggle('success',won)
+  el('board').classList.toggle('flying',running)
+}
+function nav(){
+  el('score').textContent='★ '+best.reduce((a,b)=>a+b,0)+' / '+missions.length*3
+  el('levels').innerHTML=missions.map((m,i)=>'<button data-level="'+i+'" aria-label="'+m.name+', '+best[i]+' stars" aria-pressed="'+(i===index)+'" '+(i&&!best[i-1]?'disabled':'')+'>'+(i+1)+'<small>'+('★'.repeat(best[i])||'·')+'</small></button>').join('')
+}
+function reset(message=''){
+  generation++
+  running=won=false
+  cursor=0
+  run=trace(level,code)
+  el('status').textContent=message||'Reach the beacon in '+level.par+' instructions for ★★★.'
+  el('status').className=''
+  paint(run.frames[0])
+  controls()
+}
+const symbols={F:'↑',R:'↷',L:'↶',D:'↑×2',T:'↑×3'}
+function loadLevel(i){
+  index=i
+  level=missions[i]
+  code=''
+  el('num').textContent='Mission 0'+(i+1)+' / 08'
+  el('name').textContent=level.name
+  el('brief').textContent=level.brief
+  el('keys').innerHTML=Array.from(level.keys,k=>'<button data-op="'+k+'"><b>'+symbols[k]+'</b>'+moves[k]+'</button>').join('')
+  el('description').textContent=['Beacon',...level.goal.map(x=>x+1),'Crystals',...level.stars.map(p=>p.map(x=>x+1).join(', ')),'Asteroids',...level.rocks.map(p=>p.map(x=>x+1).join(', '))].join(' · ')
+  nav()
+  reset()
+  if(i>0)el('board').scrollIntoView({block:'nearest'})
+}
+function edit(next){
+  if(running||next.length>32)return
+  code=next
+  reset()
+  fx('step')
+}
+function light(pc){
+  document.querySelectorAll('[data-cut]').forEach(b=>b.classList.toggle('lit',Number(b.dataset.cut)===pc))
+}
+function advance(){
+  if(cursor<run.frames.length-1){
+    const f=run.frames[++cursor]
+    paint(f)
+    light(f.pc)
+    el('replay').hidden=false
+    el('status').textContent='Line '+(f.pc+1)+' · '+moves[code[f.pc]]+' · '+el('location').textContent
+    fx(f.pickup?'gem':'step')
+    if(cursor<run.frames.length-1||run.pc!==undefined)return true
+  }
+  running=false
+  won=!!run.won
+  setTimeout(()=>{if(!running&&cursor>0)el('status').scrollIntoView({block:'nearest'})},420)
+  if(won){
+    const stars=starsFor(level,code.length)
+    best[index]=Math.max(stars,best[index])
+    save()
+    nav()
+    el('status').textContent='★'.repeat(stars)+' Docked in '+code.length+' instructions. '+(stars===3?'Perfect flight!':'Try '+level.par+' for three stars.')
+  }else el('status').textContent=run.reason
+  el('status').className=won?'win':'miss'
+  fx(won?'win':'crash')
+  controls()
+  if(run.pc!==undefined)light(run.pc)
+  return false
+}
+function play(){
+  if(running){reset('Stopped. Edit the program or run again.');return}
+  if(won){
+    if(index<missions.length-1)loadLevel(index+1)
+    else{
+      el('total').textContent=el('score').textContent
+      el('results').showModal()
+    }
+    return
+  }
+  if(cursor===run.frames.length-1)reset()
+  el('board').scrollIntoView({block:'nearest'})
+  running=true
+  controls()
+  const id=++generation
+  function tick(){
+    if(id===generation&&advance())setTimeout(tick,460)
+  }
+  tick()
+}
+el('play').onclick=play
+el('step').onclick=()=>advance()
+el('replay').onclick=()=>reset()
+el('undo').onclick=()=>edit(code.slice(0,-1))
+el('clear').onclick=()=>edit('')
+el('sound').onclick=()=>{sound=!sound;fx('gem');audioLabel();save()}
+el('keys').onclick=e=>{const b=e.target.closest('[data-op]');if(b)edit(code+b.dataset.op)}
+el('program').onclick=e=>{
+  const b=e.target.closest('[data-cut]')
+  if(b){const i=Number(b.dataset.cut);edit(code.slice(0,i)+code.slice(i+1))}
+}
+el('levels').onclick=e=>{const b=e.target.closest('[data-level]');if(b&&!b.disabled)loadLevel(Number(b.dataset.level))}
+el('again').onclick=()=>{el('results').close();loadLevel(0)}
+audioLabel()
+loadLevel(Math.max(0,best.findIndex(n=>!n)))
+}

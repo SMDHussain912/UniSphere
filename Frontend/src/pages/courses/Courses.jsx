@@ -31,6 +31,7 @@ function Hero({ user, resume, courses }) {
         'Learn to code, tackle challenges and build real projects. Each planet opens a new course.'}</p>
       <div className="uni-row">
         <a className="uni-btn" href={resume ? '#/learn/' + resume.slug : '#/courses'}>{resume ? 'Resume course' : 'Explore courses'} <ArrowRight size={18}/></a>
+        <a className="uni-btn" href="/orbit.html">▶ Play Orbit Run</a>
         <a className="uni-btn space-lab" href="#/code"><CodeXml size={20}/> Open Code Lab</a>
       </div>
     </div>
