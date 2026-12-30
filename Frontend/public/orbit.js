@@ -110,6 +110,90 @@ function updateDaily(previous,day,stars) {
   return {day,stars,streak:previous?.day===day-1?previous.streak+1:1}
 }
 
+
+// Each repair has three possible expressions. Only these functions run.
+// Player selections never enter a JS evaluator.
+const sectors = [
+  {
+    name:'Solar Relay', planet:'javascript', badge:'Signal keeper',
+    brief:'Restore the relay. Return the number of days that reached the target, including exact matches.',
+    signature:'function countDays(days, target)',
+    lines:['  let count = ', '  for (const day of days) {\n    if (', ') count += ', '\n  }\n  return count'],
+    slots:[['1','0','days.length'],['day > target','day < target','day >= target'],['1','day','target']],
+    checks:[[[[],10],0],[[[10,9,11],10],2],[[[3,3,3],3],3],[[[0,2,0],1],1]],
+    simulate([a,b,c],days,target){
+      let count=[1,0,days.length][a]
+      for(const day of days)if([day>target,day<target,day>=target][b])count+=[1,day,target][c]
+      return count
+    },
+    tip:'Trace the counter before the first iteration. How much should a qualifying day add?',
+    link:'challenges/study-days'
+  },
+  {
+    name:'Cargo Sentinel', planet:'nodejs', badge:'Cargo master',
+    brief:'Repair the manifest. Each pair contains a unit price and quantity. Return the total cost of all items.',
+    signature:'function cargo(items)',
+    lines:['  let cost = ', '  for (const [price, qty] of items) {\n    cost ', ' price ', ' qty\n  }\n  return cost'],
+    slots:[['items.length','10','0'],['+=','=', '-='],['+','*','-']],
+    checks:[[[[]],0],[[[[3,2]]],6],[[[[4,2],[5,3]]],23],[[[[12,0],[1,1]]],1]],
+    simulate([a,b,c],items){
+      let cost=[items.length,10,0][a]
+      for(const [price,qty] of items){
+        const n=[price+qty,price*qty,price-qty][c]
+        cost=[cost+n,n,cost-n][b]
+      }
+      return cost
+    },
+    tip:'Calculate one line at a time. Does the second line preserve the value of the first?',
+    link:'challenges/cart-total'
+  },
+  {
+    name:'Frost Array', planet:'react', badge:'Polar scout',
+    brief:'Recover the strongest signal from a nonempty list. Some readings are negative.',
+    signature:'function peak(values)',
+    lines:['  let best = ', '  for (const value of values) {\n    if (value ', ' best) best = ', '\n  }\n  return best'],
+    slots:[['values[0]','0','values.length'],['<','>','==='],['-value','best','value']],
+    checks:[[[[-8,-2,-5]],-2],[[[9,3,2]],9],[[[2,8,6]],8],[[[-4]],-4]],
+    simulate([a,b,c],values){
+      let best=[values[0],0,values.length][a]
+      for(const value of values)if([value<best,value>best,value===best][b])best=[-value,best,value][c]
+      return best
+    },
+    tip:'The maximum must be an actual reading. Try a list containing just one negative value.',
+    link:'challenges/best-score'
+  },
+  {
+    name:'Eclipse Core', planet:'sql', badge:'Eclipse pilot',
+    brief:'Restart the core. Return the longest uninterrupted run of positive readings. A zero or negative reading breaks the run.',
+    signature:'function streak(readings)',
+    lines:['  let run = 0, longest = 0\n  for (const n of readings) {\n    run = n ', ' 0 ? run + 1 : ', '\n    longest = Math.', '(longest, run)\n  }\n  return longest'],
+    slots:[['>=','>','<'],['run','1','0'],['max','min','round']],
+    checks:[[[[1,2,0,1]],2],[[[0,-1,0]],0],[[[1,0,1,1,1]],3],[[[]],0],[[[2,2,-1,2,2]],2]],
+    simulate([a,b,c],readings){
+      let run=0,longest=0
+      for(const n of readings){
+        run=[n>=0,n>0,n<0][a]?run+1:[run,1,0][b]
+        longest=[Math.max,Math.min,Math.round][c](longest,run)
+      }
+      return longest
+    },
+    tip:'Keep the length of the current run separate from the longest run seen so far.',
+    link:'learn/javascript-fundamentals/m1-l0'
+  }
+]
+function checkRepair(sector,choices){
+  return sector.checks.map(([args,expected])=>{
+    const actual=sector.simulate(choices,...args)
+    return {args,expected,actual,pass:actual===expected}
+  })
+}
+function pilotRank(scores,cleared){
+  const stars=scores.reduce((sum,n)=>sum+n,0)
+  const xp=stars*10+cleared.filter(Boolean).length*40
+  const rank=Math.min(5,Math.floor(xp/100)+1)
+  return {xp,rank,progress:rank===5?100:xp%100,title:['Cadet','Scout','Navigator','Captain','Commander'][rank-1]}
+}
+
 if(typeof document !== 'undefined') {
 const el=id=>document.getElementById(id)
 const today=()=>Math.floor(Date.now()/86400000)
@@ -175,10 +259,12 @@ function controls(){
   el('play').disabled=!code
   el('play').textContent=running?'Ⅱ Pause':won?index===-1?'Missions':(index===missions.length-1?'View results':'Next mission →'):cursor&&cursor<run.frames.length-1?'▶ Resume':'▶ Run'
   el('replay').hidden=!won&&cursor===0
+  if(!won)el('bossInvite').hidden=true
   el('board').classList.toggle('success',won)
   el('board').classList.toggle('flying',running)
 }
 function nav(){
+  campaign()
   const completed=daily?.day===today()
   el('daily').setAttribute('aria-pressed',String(index===-1))
   el('daily').textContent=completed?'Daily · '+'★'.repeat(daily.stars):'Daily flight'
@@ -318,6 +404,118 @@ el('program').onclick=e=>{
 }
 el('levels').onclick=e=>{const b=e.target.closest('[data-level]');if(b&&!b.disabled)loadLevel(Number(b.dataset.level))}
 el('again').onclick=()=>{el('results').close();loadLevel(0)}
+// Campaign progress is device-local and separate from assessed course work.
+let victories=sectors.map(()=>false)
+try{
+  const list=JSON.parse(localStorage.getItem('uni.orbit.bosses'))
+  victories=sectors.map((_,i)=>list?.[i]===true)
+}catch{ /* Play without saved badges. */ }
+const repairs=sectors.map(()=>[0,0,0])
+let arena=0
+const unlocked=i=>!!best[2*i]&&!!best[2*i+1]
+function campaign(){
+  const rank=pilotRank(best,victories)
+  el('rank').textContent='Lv '+rank.rank+' · '+rank.title
+  el('xp').textContent=rank.xp+' XP'
+  el('progress').value=rank.progress
+  el('badges').textContent=victories.filter(Boolean).length+' / 4 badges'
+  el('worlds').innerHTML=sectors.map((s,i)=>{
+    const flights=[i*2,i*2+1].map(n=>
+      '<button data-flight="'+n+'" '+(n&&!best[n-1]?'disabled':'')+'>'+
+      (n+1)+' · '+missions[n].name+' <span>'+('★'.repeat(best[n]))+'</span></button>'
+    ).join('')
+    return '<article class="world"><img src="/'+s.planet+'.webp" alt=""><h3>'+s.name+'</h3>'+
+      flights+'<button class="boss" data-boss="'+i+'" '+(unlocked(i)?'':'disabled')+'>'+
+      (victories[i]?'Replay boss':unlocked(i)?'Battle boss →':'Complete both flights')+'</button>'+
+      '<div class="medal '+(victories[i]?'earned':'')+'">'+(victories[i]?'✦ ':'◇ ')+s.badge+'</div></article>'
+  }).join('')
+  el('battle').hidden=index<0||!unlocked(Math.floor(index/2))
+  el('bossInvite').hidden=!won||index<0||index%2===0||victories[Math.floor(index/2)]
+  if(index>=0)el('battle').textContent=victories[Math.floor(index/2)]?'Replay boss':'Battle boss +40 XP'
+}
+function mapScreen(){
+  if(running)play()
+  campaign()
+  if(!el('atlas').open)el('atlas').showModal()
+  el('mapview').hidden=false
+  el('bossview').hidden=true
+  el('atlas').scrollTop=0
+  el('closemap').focus()
+}
+function battle(i){
+  if(!unlocked(i))return
+  arena=i
+  mapScreen()
+  el('mapview').hidden=true
+  el('bossview').hidden=false
+  const s=sectors[i]
+  el('target').textContent=s.name
+  el('task').textContent=s.brief
+  el('planet').src='/'+s.planet+'.webp'
+  el('related').href='/#/'+s.link
+  el('tip').textContent=s.tip
+  el('help').open=false
+  const patch=el('patch')
+  patch.textContent=s.signature+' {\n'
+  s.slots.forEach((options,n)=>{
+    patch.append(s.lines[n])
+    const select=document.createElement('select')
+    select.setAttribute('aria-label','Expression '+(n+1))
+    options.forEach((label,k)=>select.add(new Option(label,String(k))))
+    select.value=String(repairs[i][n])
+    select.onchange=()=>{
+      repairs[i][n]=Number(select.value)
+      clearChecks()
+    }
+    patch.append(select)
+  })
+  patch.append(s.lines[3]+'\n}')
+  clearChecks()
+  el('target').focus()
+}
+function clearChecks(){
+  el('shield').value=0
+  el('checks').textContent=''
+  el('bossResult').textContent='Change the three highlighted expressions, then test the repair.'
+  el('bossview').classList.remove('defeated')
+}
+function testPatch(){
+  const s=sectors[arena]
+  const rows=checkRepair(s,repairs[arena])
+  const count=rows.filter(r=>r.pass).length
+  const success=count===rows.length
+  el('shield').value=count/rows.length
+  el('checks').innerHTML=rows.map(r=>'<li class="'+(r.pass?'ok':'miss')+'">'+
+    (r.pass?'✓ ':'× ')+s.signature.split('(')[0].slice(9)+'('+r.args.map(a=>JSON.stringify(a)).join(', ')+') → '+r.actual+
+    (r.pass?'':' · expected '+r.expected)+'</li>').join('')
+  el('bossview').classList.toggle('defeated',success)
+  let message=count+' of '+rows.length+' signals restored. Trace the first failing input.'
+  if(success){
+    message=s.badge+' · '+(victories[arena]?'Repair complete.':'Badge earned! +40 XP')
+    victories[arena]=true
+    try{ localStorage.setItem('uni.orbit.bosses',JSON.stringify(victories)) }
+    catch{ el('save').textContent='Session only'; message+=' · Session only' }
+    campaign()
+  }
+  el('bossResult').textContent=message
+  fx(success?'win':'crash')
+}
+el('launchmap').onclick=mapScreen
+el('returnmap').onclick=mapScreen
+el('closemap').onclick=()=>el('atlas').close()
+el('battle').onclick=()=>battle(Math.floor(index/2))
+el('bossInvite').onclick=el('battle').onclick
+el('testpatch').onclick=testPatch
+el('worlds').onclick=e=>{
+  const button=e.target.closest('button')
+  if(!button||button.disabled)return
+  if(button.dataset.boss!==undefined)battle(Number(button.dataset.boss))
+  else{
+    el('atlas').close()
+    loadLevel(Number(button.dataset.flight))
+  }
+}
+
 audioLabel()
 loadLevel(Math.max(0,best.findIndex(n=>!n)))
 }

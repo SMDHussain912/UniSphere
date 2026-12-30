@@ -134,12 +134,58 @@ header .row{gap:7px;font-size:13px}
  #play{min-width:80px}
 }
 @media(max-height:540px){.stage{position:static}}
+.pilotbar{display:flex;align-items:center;gap:14px;border-block:1px solid var(--line);padding:12px 0;margin-bottom:18px;flex-wrap:wrap}
+.pilotbar strong{font-size:15px}
+.pilotbar progress{flex:1;min-width:64px}
+progress{height:10px;accent-color:var(--mint);border:none;border-radius:8px;overflow:hidden}
+progress::-webkit-progress-bar{background:#353353}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#8a74ff,#67ffe0);transition:width .3s}
+#xp,.earned,#bossview.defeated #bossResult{color:var(--gold)}
+#badges{font-size:14px;color:#c6c8e5}
+#launchmap,.boss,#battle{background:linear-gradient(115deg,#6545d5,#452994);border-color:#967fff93}
+#atlas{width:min(1000px,96vw);max-width:none;max-height:92dvh;background:linear-gradient(#1011329c,#111127f5),url('/cosmos.webp') center/cover,#13142d;padding:clamp(16px,3vw,32px);overscroll-behavior:contain}
+#atlas::backdrop{backdrop-filter:blur(7px)}
+#atlas h2{margin:12px 0 6px}
+#atlas h3{font-size:19px;margin:6px 0}
+#worlds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.world{border-radius:22px;border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center;background:linear-gradient(#454d902e,#101128)}
+.world img,#planet{width:105px;aspect-ratio:1;border-radius:50%;margin:auto;box-shadow:0 0 30px #9280ff42;animation:float 5s ease-in-out infinite}
+.world:nth-child(even) img{animation-delay:-2s}
+.world button{padding:10px 6px;font-size:14px;min-height:52px;flex:1}
+.world button span{color:var(--gold);display:block}
+.medal{padding:8px 0;font-size:14px}
+.medal:not(.earned){color:#a7aaca}
+#combat{display:grid;grid-template-columns:1fr 1.4fr;gap:24px;margin-top:20px;align-items:start}
+#combat>section{min-width:0}
+#planet{width:120px;display:block;margin:22px auto}
+#shield{width:100%;height:12px}
+#patch,#checks{overflow-wrap:anywhere;font:15px/2 monospace;padding:14px;background:#090c21ed;border:1px solid var(--line);border-radius:16px}
+#patch{white-space:pre-wrap;margin:0 0 14px}
+#patch select{font:inherit;max-width:100%;padding:3px 9px;min-height:42px;background:#372960;border-color:#9786ff;color:white}
+#testpatch{background:var(--mint);color:#08172a}
+#checks{list-style:none;font-size:14px}
+#checks:empty{display:none}
+.ok{color:var(--mint)}
+.defeated #planet{box-shadow:0 0 55px #ffdb7599}
+.defeated #bossResult{animation:arrival .5s ease-out}
+#bossResult{margin-top:12px}
+#combat summary{color:white}
+#combat details{margin-bottom:15px}
+@keyframes float{50%{transform:translateY(-6px) rotate(6deg)}}
+@media(max-width:850px){#worlds{grid-template-columns:repeat(2,minmax(0,1fr))}#combat{grid-template-columns:1fr;gap:8px}#planet{width:70px;float:right;margin:4px 0 8px 12px}#combat .row{flex-wrap:wrap}}
+@media(max-width:550px){.pilotbar{gap:8px;padding:8px 0}.pilotbar strong{font-size:13px}#launchmap,#battle{font-size:13px;padding:10px}#badges{display:none}.pilotbar progress{order:5;width:100%;flex:auto;height:6px}.world{padding:8px}.world img{width:75px}#atlas h3{font-size:16px}#worlds{gap:7px}.world button{font-size:12px}#patch{font-size:13px;padding:10px}}
 </style>
 </head>
 <body>
 <main>
 <header><a href="/#/"><img alt="" src="/favicon.svg">UniSphere</a><div class="row"><span id="score"></span><button id="sound">Sound off</button></div></header>
 <nav aria-label="Missions"><h1>Orbit <em>Run</em></h1><div id="levels"></div><div class="daily"><button id="daily">Daily flight</button><span id="streak"></span></div></nav>
+<section class="pilotbar" aria-label="Pilot progress">
+<button id="launchmap">✧ World map</button><strong id="rank"></strong>
+<progress id="progress" max="100" aria-label="Progress to next rank"></progress>
+<strong id="xp"></strong><span id="badges"></span>
+<button id="battle" hidden>Battle boss</button>
+</section>
 <div class="layout">
 <section class="stage" aria-label="Flight grid">
 <div class="row"><span id="num" class="label"></span><span id="meter"></span></div>
@@ -167,9 +213,29 @@ header .row{gap:7px;font-size:13px}
 <select id="speed" aria-label="Playback speed"><option value="920">0.5×</option><option selected value="460">1×</option><option value="230">2×</option></select>
 <button id="hint">Hint</button></div>
 <div role="status" id="status"></div>
+<button id="bossInvite" class="boss" hidden>Sector cleared · Battle boss →</button>
 <details><summary>How to fly</summary>Read the ship’s nose to find its direction. Add commands in order. Select a numbered command to remove it. Step executes one movement at a time, even inside loops. Pause to inspect a line, then rewind one movement with Back. Hint shows one possible next command from the current tile. Editing restarts the flight. The daily puzzle refreshes at midnight UTC when you reopen it. You can cross the beacon early. Collect every crystal and finish there to win.</details>
 </section></div>
 <footer><span id="save">Stars saved in this browser</span><a href="/#/learn/javascript-fundamentals/m0-l2">Learn about loops ↗</a><a href="/#/challenges/study-days">Try a coding challenge ↗</a></footer>
+<dialog id="atlas" aria-label="Orbit Run campaign">
+<div class="row"><span class="label">Orbit Run · Campaign</span><button id="closemap">Close</button></div>
+<div id="mapview">
+<h2>Choose your sector</h2>
+<p>Complete two flights to unlock each coding boss. Each star adds 10 XP. Each boss awards 40 XP once. Your pilot rank is saved in this browser, separate from course grades.</p>
+<div id="worlds"></div>
+</div>
+<div id="bossview" hidden>
+<button id="returnmap">← Sectors</button>
+<div id="combat">
+<section><img id="planet" alt=""><h2 id="target" tabindex="-1"></h2>
+<p id="task"></p>
+<details id="help"><summary>Show a hint</summary><p id="tip"></p></details>
+<progress id="shield" max="1" aria-label="Signals restored"></progress></section>
+<section>
+<pre id="patch"></pre>
+<div class="row"><button id="testpatch">Test repair</button><a id="related">Practice in class ↗</a></div>
+<div id="bossResult" role="status"></div><ul id="checks"></ul>
+</section></div></div></dialog>
 <dialog id="results"><div class="label">Expedition complete</div><h2 id="total"></h2><p>Eight flights complete. Put the same logic to work in a coding challenge or replay a flight for more stars.</p><div class="row"><button id="again">Play again</button><a href="/#/challenges">Practice code →</a></div></dialog>
 </main>
 <script src="/orbit.js"></script>
