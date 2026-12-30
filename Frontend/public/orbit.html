@@ -23,7 +23,7 @@ button:disabled{opacity:.42;cursor:default}
 #sound[aria-pressed=true],#meter,.label{color:var(--mint)}
 #score,#total,.win,small{color:var(--gold)}
 #score,#meter{font-weight:800}
-nav{margin:24px 0;gap:20px}
+nav{margin:24px 0;gap:14px}
 h1,h2,p{margin:0}
 h1{font-size:clamp(32px,4vw,54px);letter-spacing:-.065em;line-height:1.05}
 h1 em{font-style:normal;color:var(--mint)}
@@ -43,7 +43,7 @@ small{font-size:9px;letter-spacing:0}
 #pieces .rock{background:radial-gradient(circle at 33% 29%,#483974 9%,transparent 10%),radial-gradient(circle at 60% 60%,#443564 16%,transparent 18%),linear-gradient(145deg,#ccc2ed,#716396 40%,#262044 79%);clip-path:polygon(23% 0,67% 4%,99% 34%,89% 79%,53% 98%,10% 84%,0 34%)}
 #pieces .gem{width:5.6%;background:conic-gradient(from 45deg,#c8fff9,#22e5e9,#147d9b,#76ffda,#fff);transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 14px #51ffdf;animation:pulse 2s ease-in-out infinite}
 .goal{border-radius:50%;border:3px dashed var(--gold);box-shadow:0 0 19px #ffb13f85,inset 0 0 18px #ffb13faa;animation:beacon 14s linear infinite}
-#ship{width:11%;transform:translate(-50%,-50%) rotate(var(--angle));transition:top .33s,left .33s,transform .3s;filter:drop-shadow(0 0 6px #84abff)}
+#ship{width:11%;transform:translate(-50%,-50%) rotate(var(--angle));transition:top var(--flight,.33s),left var(--flight,.33s),transform var(--flight,.3s);filter:drop-shadow(0 0 6px #84abff)}
 .flying #jet{animation:pulse .18s infinite alternate}
 .success #ship{filter:drop-shadow(0 0 10px gold)}
 @keyframes pulse{50%{opacity:.55}}
@@ -92,12 +92,54 @@ header .row{gap:7px;font-size:13px}
 #board.flying{outline:1px solid var(--mint)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#daily{border-color:#ffda7870;background:linear-gradient(110deg,#563471,#302253);color:#ffe4a5}
+#daily[aria-pressed=true]{box-shadow:0 0 0 2px var(--gold)}
+#streak{font-size:13px;color:#c6c8e5}
+.daily{display:grid;gap:4px;text-align:center}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tools button,select{background:#171932;color:#d7d7ff;border:1px solid var(--line);border-radius:10px;padding:9px;font:600 14px system-ui;min-height:42px}
+#hint{margin-left:auto;color:#ffdf95}
+#status{line-height:1.4}
+#program{max-height:144px;overflow:auto}
+.actions{flex-wrap:wrap}
+.actions button,#keys button,#levels button{min-height:44px}
+#keys button{overflow-wrap:anywhere}
+#play{min-width:100px}
+@media(max-width:960px){
+ nav{flex-wrap:wrap;gap:10px}
+ #levels{flex-basis:100%;order:3;max-width:none}
+}
+@media(max-width:790px){
+ nav{display:flex}
+ .daily{gap:4px;justify-content:flex-end}
+ #daily{font-size:14px;padding:9px}
+ #streak{font-size:12px}
+ .stage{position:sticky;top:0;z-index:2;background:#10112a;border-radius:16px;padding:8px;box-shadow:0 8px 18px #08091ab0}
+ #board{width:min(100%,40svh);margin:auto}
+ .stage .row{margin:0 4px 6px}
+ .stage details{font-size:12px;margin:4px}
+ .panel{padding:12px}
+ .panel .label{font-size:11px}
+ #program{padding:7px;max-height:90px}
+ #program button{min-height:36px}
+ #levels{margin-top:0}
+ #keys{margin:6px 0}
+ #keys button{padding:6px 2px}
+ .tools{margin-top:6px}
+ #status{padding-top:8px}
+}
+@media(max-width:430px){
+ .daily{display:grid;text-align:right}
+ .actions button{font-size:13px}
+ #play{min-width:80px}
+}
+@media(max-height:540px){.stage{position:static}}
 </style>
 </head>
 <body>
 <main>
 <header><a href="/#/"><img alt="" src="/favicon.svg">UniSphere</a><div class="row"><span id="score"></span><button id="sound">Sound off</button></div></header>
-<nav aria-label="Missions"><h1>Orbit <em>Run</em></h1><div id="levels"></div></nav>
+<nav aria-label="Missions"><h1>Orbit <em>Run</em></h1><div id="levels"></div><div class="daily"><button id="daily">Daily flight</button><span id="streak"></span></div></nav>
 <div class="layout">
 <section class="stage" aria-label="Flight grid">
 <div class="row"><span id="num" class="label"></span><span id="meter"></span></div>
@@ -120,8 +162,12 @@ header .row{gap:7px;font-size:13px}
 <div class="row"><span class="label">Commands</span><button id="replay" hidden>Reset ship</button></div>
 <div id="keys"></div>
 <div class="row actions"><button id="undo">Undo</button><button id="clear">Clear</button><button id="step">Step</button><button id="play">▶ Run</button></div>
+<div class="tools">
+<button id="back" aria-label="Rewind one movement">↶ Back</button>
+<select id="speed" aria-label="Playback speed"><option value="920">0.5×</option><option selected value="460">1×</option><option value="230">2×</option></select>
+<button id="hint">Hint</button></div>
 <div role="status" id="status"></div>
-<details><summary>How to fly</summary>Read the ship’s nose to find its direction. Add commands in order. Select a numbered command to remove it. Step executes one movement at a time, even inside loops. You can cross the beacon early. Collect every crystal and finish there to win.</details>
+<details><summary>How to fly</summary>Read the ship’s nose to find its direction. Add commands in order. Select a numbered command to remove it. Step executes one movement at a time, even inside loops. Pause to inspect a line, then rewind one movement with Back. Hint shows one possible next command from the current tile. Editing restarts the flight. The daily puzzle refreshes at midnight UTC when you reopen it. You can cross the beacon early. Collect every crystal and finish there to win.</details>
 </section></div>
 <footer><span id="save">Stars saved in this browser</span><a href="/#/learn/javascript-fundamentals/m0-l2">Learn about loops ↗</a><a href="/#/challenges/study-days">Try a coding challenge ↗</a></footer>
 <dialog id="results"><div class="label">Expedition complete</div><h2 id="total"></h2><p>Eight flights complete. Put the same logic to work in a coding challenge or replay a flight for more stars.</p><div class="row"><button id="again">Play again</button><a href="/#/challenges">Practice code →</a></div></dialog>

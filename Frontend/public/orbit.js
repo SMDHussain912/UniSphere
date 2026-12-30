@@ -47,8 +47,78 @@ function readProgress(raw) {
   return missions.map((_,i)=>[1,2,3].includes(list?.[i])?list[i]:0)
 }
 
+
+// Search the flight graph by instruction count. Repeated moves cost one slot,
+// but must collect crystals and avoid obstacles on every intermediate tile.
+function route(level, frame) {
+  const {x,y,d,remaining} = frame
+  const tile = ([a,b]) => a+7*b
+  const goal = tile(level.goal)
+  const blocked = new Set(level.rocks.map(tile))
+  const bits = new Map(remaining.map((p,i)=>[tile(p),1<<i]))
+  const queue = [[x,y,(d%4+4)%4,(1<<remaining.length)-1,'']]
+  const visited = new Set()
+  for(let i=0;i<queue.length;i++){
+    const [a,b,f,mask,path]=queue[i]
+    const here=a+b*7
+    if(!mask && here===goal)return path
+    const key=(mask*49+here)*4+f
+    if(visited.has(key))continue
+    visited.add(key)
+    const [dx,dy]=vectors[f]
+    let left=mask
+    for(let n=1;n<=3;n++){
+      const op='FDT'[n-1]
+      if(!level.keys.includes(op))break
+      const col=a+n*dx, row=b+n*dy, next=col+row*7
+      if(col<0||col>6||row<0||row>6||blocked.has(next))break
+      left &= ~(bits.get(next)||0)
+      queue.push([col,row,f,left,path+op])
+    }
+    if(level.keys.includes('L'))queue.push([a,b,(f+3)%4,mask,path+'L'])
+    if(level.keys.includes('R'))queue.push([a,b,(f+1)%4,mask,path+'R'])
+  }
+  return null
+}
+
+// Use a UTC day number so the puzzle is identical across devices.
+function dailyMission(day) {
+  let seed=day
+  function random(n){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    return Math.floor(seed/4294967296*n)
+  }
+  const cells=Array.from({length:49},(_,i)=>[i%7,Math.floor(i/7)])
+  const take=()=>cells.splice(random(cells.length),1)[0]
+  const level={
+    name:'Daily orbit',brief:'Collect three crystals and dock in as few instructions as possible.',
+    keys:'FLRDT',start:[...take(),random(4)],goal:take(),stars:[take(),take(),take()],
+    rocks:Array.from({length:9},take),day
+  }
+  // Remove obstacles until a solution fits the program limit.
+  while(true){
+    const path=route(level,trace(level,'').frames[0])
+    if(path && path.length<=32){level.par=path.length;return level}
+    if(!level.rocks.length)throw Error('Invalid daily mission')
+    level.rocks.pop()
+  }
+}
+
+function updateDaily(previous,day,stars) {
+  if(previous?.day===day)return {...previous,stars:Math.max(stars,previous.stars)}
+  if(previous?.day>day)return previous
+  return {day,stars,streak:previous?.day===day-1?previous.streak+1:1}
+}
+
 if(typeof document !== 'undefined') {
 const el=id=>document.getElementById(id)
+const today=()=>Math.floor(Date.now()/86400000)
+const sessionKey=()=>level.day===undefined?'orbit.mission.'+index:'orbit.daily.'+level.day
+let daily=null
+try {
+  const saved=JSON.parse(localStorage.getItem('uni.orbit.daily'))
+  if(Number.isInteger(saved?.day)&&Number.isInteger(saved.streak)&&[1,2,3].includes(saved.stars))daily=saved
+} catch { /* Browser storage is optional */ }
 let best=readProgress('[]'), sound=false, audio, index=0, code='', generation=0, running=false, won=false, level, run, cursor=0
 try {
   best=readProgress(localStorage.getItem('uni.orbit.v1'))
@@ -98,15 +168,21 @@ function controls(){
   el('program').innerHTML=Array.from(code,(op,i)=>'<button data-cut="'+i+'" title="Remove instruction '+(i+1)+'" aria-label="Remove '+(i+1)+' '+moves[op]+'">'+(i+1)+' '+symbols[op]+'</button>').join('')||'<span>Add an instruction below</span>'
   el('size').textContent=code.length+'/32'
   document.querySelectorAll('[data-op],[data-cut]').forEach(b=>b.disabled=running||(b.dataset.op&&code.length>=32))
+  el('back').disabled=running||cursor===0
+  el('hint').disabled=running||won
   el('undo').disabled=el('clear').disabled=running||!code
   el('step').disabled=running||!code||won
   el('play').disabled=!code
-  el('play').textContent=running?'■ Stop':won?(index===missions.length-1?'View results':'Next mission →'):'▶ Run'
+  el('play').textContent=running?'Ⅱ Pause':won?index===-1?'Missions':(index===missions.length-1?'View results':'Next mission →'):cursor&&cursor<run.frames.length-1?'▶ Resume':'▶ Run'
   el('replay').hidden=!won&&cursor===0
   el('board').classList.toggle('success',won)
   el('board').classList.toggle('flying',running)
 }
 function nav(){
+  const completed=daily?.day===today()
+  el('daily').setAttribute('aria-pressed',String(index===-1))
+  el('daily').textContent=completed?'Daily · '+'★'.repeat(daily.stars):'Daily flight'
+  el('streak').textContent=(daily&&daily.day>=today()-1?daily.streak:0)+' day streak · UTC'
   el('score').textContent='★ '+best.reduce((a,b)=>a+b,0)+' / '+missions.length*3
   el('levels').innerHTML=missions.map((m,i)=>'<button data-level="'+i+'" aria-label="'+m.name+', '+best[i]+' stars" aria-pressed="'+(i===index)+'" '+(i&&!best[i-1]?'disabled':'')+'>'+(i+1)+'<small>'+('★'.repeat(best[i])||'·')+'</small></button>').join('')
 }
@@ -123,20 +199,25 @@ function reset(message=''){
 const symbols={F:'↑',R:'↷',L:'↶',D:'↑×2',T:'↑×3'}
 function loadLevel(i){
   index=i
-  level=missions[i]
+  level=i===-1?dailyMission(today()):missions[i]
   code=''
-  el('num').textContent='Mission 0'+(i+1)+' / 08'
+  try{
+    const draft=sessionStorage.getItem(sessionKey())
+    if(draft&&draft.length<=32&&Array.from(draft).every(k=>level.keys.includes(k)))code=draft
+  }catch{ /* Play without persistence */ }
+  el('num').textContent=i===-1?'Daily · '+new Date(level.day*86400000).toISOString().slice(5,10):'Mission 0'+(i+1)+' / 08'
   el('name').textContent=level.name
   el('brief').textContent=level.brief
   el('keys').innerHTML=Array.from(level.keys,k=>'<button data-op="'+k+'"><b>'+symbols[k]+'</b>'+moves[k]+'</button>').join('')
   el('description').textContent=['Beacon',...level.goal.map(x=>x+1),'Crystals',...level.stars.map(p=>p.map(x=>x+1).join(', ')),'Asteroids',...level.rocks.map(p=>p.map(x=>x+1).join(', '))].join(' · ')
   nav()
   reset()
-  if(i>0)el('board').scrollIntoView({block:'nearest'})
+  if(i!==0)el('board').scrollIntoView({block:'nearest'})
 }
 function edit(next){
   if(running||next.length>32)return
   code=next
+  try{sessionStorage.setItem(sessionKey(),code)}catch{ /* Optional */ }
   reset()
   fx('step')
 }
@@ -149,16 +230,21 @@ function advance(){
     paint(f)
     light(f.pc)
     el('replay').hidden=false
+    el('back').disabled=running
+    el('status').className=''
     el('status').textContent='Line '+(f.pc+1)+' · '+moves[code[f.pc]]+' · '+el('location').textContent
     fx(f.pickup?'gem':'step')
     if(cursor<run.frames.length-1||run.pc!==undefined)return true
   }
   running=false
   won=!!run.won
-  setTimeout(()=>{if(!running&&cursor>0)el('status').scrollIntoView({block:'nearest'})},420)
+
   if(won){
     const stars=starsFor(level,code.length)
-    best[index]=Math.max(stars,best[index])
+    if(index===-1){
+      daily=updateDaily(daily,level.day,stars)
+      try{localStorage.setItem('uni.orbit.daily',JSON.stringify(daily))}catch{el('save').textContent='Session only'}
+    }else best[index]=Math.max(stars,best[index])
     save()
     nav()
     el('status').textContent='★'.repeat(stars)+' Docked in '+code.length+' instructions. '+(stars===3?'Perfect flight!':'Try '+level.par+' for three stars.')
@@ -170,25 +256,55 @@ function advance(){
   return false
 }
 function play(){
-  if(running){reset('Stopped. Edit the program or run again.');return}
+  if(running){
+    running=false
+    generation++
+    controls()
+    light(run.frames[cursor].pc)
+    el('status').textContent='Paused · '+el('location').textContent
+    return
+  }
   if(won){
-    if(index<missions.length-1)loadLevel(index+1)
+    if(index===-1)loadLevel(Math.max(0,best.findIndex(n=>!n)))
+    else if(index<missions.length-1)loadLevel(index+1)
     else{
       el('total').textContent=el('score').textContent
       el('results').showModal()
     }
     return
   }
-  if(cursor===run.frames.length-1)reset()
-  el('board').scrollIntoView({block:'nearest'})
+  if(cursor===run.frames.length-1&&run.pc===undefined)reset()
+  el('board').style.setProperty('--flight',Number(el('speed').value)*.7+'ms')
   running=true
   controls()
   const id=++generation
   function tick(){
-    if(id===generation&&advance())setTimeout(tick,460)
+    if(id===generation&&advance())setTimeout(tick,Number(el('speed').value))
   }
   tick()
 }
+function rewind(){
+  if(running||!cursor)return
+  cursor--
+  won=false
+  const f=run.frames[cursor]
+  paint(f)
+  controls()
+  light(f.pc)
+  el('status').className=''
+  el('status').textContent='Rewound · '+el('location').textContent
+}
+function hint(){
+  const path=route(level,run.frames[cursor])
+  const spot=cursor?'here':'the start'
+  el('status').className=''
+  el('status').textContent=path===null?'No route from this tile. Try rewinding.':
+    !path?'Already docked. Remove any remaining commands.':
+    'From '+spot+', try '+moves[path[0]]+'. A solution takes '+path.length+' more instructions.'
+}
+el('hint').onclick=hint
+el('back').onclick=rewind
+el('daily').onclick=()=>loadLevel(-1)
 el('play').onclick=play
 el('step').onclick=()=>advance()
 el('replay').onclick=()=>reset()
