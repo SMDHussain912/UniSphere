@@ -32,6 +32,8 @@ Extend the playful learning experience across the web and mobile learner journey
 
 An earlier cloud workspace became unavailable before its separate learner-pilot changes were committed. Local branch and unreachable commit checks found no matching pilot snapshot. Compare the repository against the intended features, especially native mobile challenge editing and peer reviews, moderation, privacy controls, lesson bookmarks, community threads, and Python and SQL practice. Do not assume those changes are included in this branch.
 
-## Developer Lab
+## Interactive campus
 
-Open /developer.html for 24 simulation missions across eight disciplines. Deep links use /developer.html#games/2 and similar paths. Each mission uses a simplified mathematical model, not a hardware benchmark. Passing configurations are stored locally under uni.developer.v1 and checked on load. They do not award pilot XP. Run node --test Frontend/tests/developer.test.mjs to check the parameter grids. Browser checks for this new page are pending.
+The guest homepage and #/campus use a draggable orthographic city. The signed-in dashboard has a campus entrance. The original course globe stays at #/map. The campus offers 10 hands-on activities, including a local two-player duel. Exploration markers are browser-local, independent of grades and XP. SQL, JSX and Markdown exports are generated in the browser.
+
+Run node --test Frontend/tests/campus.test.mjs and the expanded tests/browser/learning.py. The campus needs visual review at desktop and phone sizes before merge.

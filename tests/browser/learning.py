@@ -41,7 +41,18 @@ def exercise(browser, width, name):
     phone = width < 800
     button = lambda label: page.get_by_role('button', name=label, exact=True)
     page.goto(BASE)
+    expect(page.locator('.u-directory button')).to_have_count(10)
+    page.get_by_label('Rotate city').press('ArrowRight')
+    expect(page.get_by_label('Rotate city')).to_have_value('35')
+    for i in range(10):
+        page.locator('.u-directory button').nth(i).click()
+        button('Enter lab').click()
+        expect(page.locator('.u-dialog')).to_be_visible()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.keyboard.press('Escape')
+    page.goto(BASE + '#/map')
     expect(page.locator('.satellite')).to_have_count(4)
+    page.goto(BASE)
     page.get_by_label('Explore all pages').filter(visible=True).click()
     page.get_by_label('Search', exact=True).fill('Challenges')
     page.keyboard.press('Enter')
@@ -89,7 +100,7 @@ def exercise(browser, width, name):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     button('Account menu').click()
     button('Sign out').click()
-    expect(page.locator('.satellite')).to_have_count(4)
+    expect(page.locator('.u-directory button')).to_have_count(10)
     expect(notes).to_have_count(0)
     assert not errors, errors
     page.context.close()

@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, BookOpen, Check, Clock3, CodeXml, Compass, Layers, MessageSquare, Orbit, Sparkles } from 'lucide-react'
-import Courses from './courses/Courses'
+import Campus from './campus/Campus'
+import { city } from './campus/city.mjs'
+const skyline=city(.62,2)
 import { useAuth } from '../auth/AuthContext'
 import { api } from '../api'
 
 export default function Home() {
   const { user } = useAuth()
-  return user ? <Dashboard key={user._id || user.id} user={user}/> : <Courses home/>
+  return user ? <Dashboard key={user._id || user.id} user={user}/> : <Campus/>
 }
 
 function Dashboard({ user }) {
@@ -62,6 +64,11 @@ function Dashboard({ user }) {
       <a href="#/map" className="uni-link">Explore planet map <ArrowUpRight size={17}/></a></div>
     </div>
     {failure}
+    <a className="u-launch" href="#/campus">
+      <svg viewBox="0 -70 800 670" aria-hidden="true" dangerouslySetInnerHTML={{__html:skyline}}/>
+      <div><strong>Explore the 3D campus</strong><span>10 interactive labs · Open the city</span></div>
+      <ArrowUpRight size={21}/>
+    </a>
     <div className="dash-grid">
       <section className="resume-card">
         <div className="dash-planet" aria-hidden="true"><img src={'/' + (course?.slug.split('-')[0] || 'javascript') + '.webp'} alt=""/></div>

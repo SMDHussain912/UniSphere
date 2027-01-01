@@ -13,15 +13,15 @@ import { STAFF_ROLES } from './UI'
 
 const main = [['', 'Home', House], ['courses', 'Learn', BookOpen], ['challenges', 'Practice', CodeXml]]
 const groups = [
-  ['Study', [['developer','Developer Lab',Terminal], ['orbit','Orbit Run',Orbit], ['cargo','Cargo Lab · Python',Layers], ['courses','Courses', BookOpen], ['challenges','Challenges', CodeXml], ['code','Code Lab', Terminal], ['projects','Projects', FolderGit2]]],
+  ['Study', [['campus','3D Campus',Layers], ['developer','Developer Lab',Terminal], ['orbit','Orbit Run',Orbit], ['cargo','Cargo Lab · Python',Layers], ['courses','Courses', BookOpen], ['challenges','Challenges', CodeXml], ['code','Code Lab', Terminal], ['projects','Projects', FolderGit2]]],
   ['Connect', [['community','Community', Users], ['messages','Messages',MessagesSquare], ['news','News', Newspaper], ['leaderboard','Leaderboard',Trophy]]],
   ['Career', [['portfolio','Portfolio', Layers], ['jobs','Jobs', BriefcaseBusiness], ['internships','Internships',Compass], ['applications','Applications',Files]]],
   ['Assessments', [['exams','Exams', GraduationCap], ['enrollments','Enrollments', ClipboardList], ['hall-tickets','Hall tickets', IdCard], ['results','Results', ListChecks]]],
   ['Personal', [['profile','Profile', UserRound], ['skills','Skills',Sparkles], ['achievements','Achievements',Award], ['notifications','Notifications',Bell]]],
 ]
-const desktop = [...main, ['projects', 'Build', Layers]]
+const desktop = [...main, ['campus', 'Campus', Layers]]
 const phone = [...main, groups[1][1][0], groups[4][1][0]]
-const aliases = { home:'', learn:'courses', code:'challenges', review:'projects', share:'projects' }
+const aliases = { home:'', learn:'courses', code:'challenges' }
 
 export default function Navbar() {
   const path = useHashLocation().split('/')[0]

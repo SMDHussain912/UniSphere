@@ -4,6 +4,7 @@ import { useAuth } from './auth/AuthContext'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import { Loader } from './components/UI'
+import Campus from './pages/campus/Campus'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -78,6 +79,7 @@ function App() {
 
   if (segs.length === 0) view = <Home />
   else if (a === 'home') view = <Home />
+  else if (a === 'campus') view = <Campus />
   else if (a === 'map') view = <Courses home />
   else if (a === 'login') view = <Login />
   else if (a === 'register') view = <Register />
