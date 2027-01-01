@@ -42,4 +42,10 @@ Run node --test Frontend/tests/campus.test.mjs and the expanded tests/browser/le
 
 Choose Walk in 3D on the campus. WebGL draws a boulevard with ten doors. Focus the canvas and use arrows or WASD, then press Enter at a door. The touch pad and Visit button are alternatives. City map remains available without GPU support. Day or night is initialized from local time. Rain and synthesized audio effects are opt-in.
 
-Daily and weekly challenges use UTC dates, with weeks starting Monday. Repeat an existing workshop to count it for the current challenge. Campus ranks and suit colors use unique completed labs, separately from account XP. Records remain local to this browser per signed-in user or guest. Run node --test Frontend/tests/journey.test.mjs and tests/browser/learning.py as described above. Verify WebGL rendering and touch input on hardware before merging.
+Daily and weekly challenges use UTC dates, with weeks starting Monday. Repeat an existing workshop to count it for the current challenge. Campus ranks and suit colors use unique completed labs, separately from account XP. Campus history now syncs for signed-in learners. Guest history and suit choice remain browser-local. Run node --test Frontend/tests/journey.test.mjs and tests/browser/learning.py as described above. Verify WebGL rendering and touch input on hardware before merging.
+
+## Campus skill paths
+
+Six learning paths share ten labs. POST /api/v1/orbit/campus merges the most recent UTC day per lab using MongoDB $max. The current account ID must match the session. Self-reported visits never grant game XP or verified grades. Legacy completions without dates count toward rank only. Guests keep separate progress. Sync retries on focus, reconnect or manual retry while the campus is open. Path preference stays on device.
+
+Run node --test Frontend/tests/progress.test.mjs and the Orbit browser suite. Verify offline edits and login switching on a real server before merging.

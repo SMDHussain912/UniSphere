@@ -1,3 +1,5 @@
+import Paths from './Paths'
+import useCampus from './useCampus'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, RotateCcw, Check } from 'lucide-react'
 import { useAuth } from '../../auth/AuthContext'
@@ -5,7 +7,7 @@ import { labs } from './models.mjs'
 import { city } from './city.mjs'
 import { workshop } from './workshop.mjs'
 import Street from './Street'
-import {record,rewards} from './journey.mjs'
+import {rewards} from './journey.mjs'
 import './campus.css'
 
 const utcDay=()=>Math.floor(Date.now()/86400000)
@@ -42,12 +44,7 @@ function Scene({ selected, choose }) {
 export default function Campus(){
   const {user}=useAuth()
   const store='uni.campus.v1.'+(user?._id||user?.id||'guest')
-  const [done,setDone]=useState(()=>{
-    try{
-      const saved=JSON.parse(localStorage.getItem(store))
-      return labs.map((_,i)=>saved?.[i]===true)
-    }catch{return labs.map(()=>false)}
-  })
+  const {done,log,finish,retry,status,memoryOnly}=useCampus(user?._id||user?.id,store)
   const [sound,setSound]=useState(false)
   const audio=useRef(null)
   useEffect(()=>()=>{audio.current?.close().catch(()=>{})},[])
@@ -71,16 +68,12 @@ export default function Campus(){
   }
   const [street,toggle]=useState(false)
   const [day,setDay]=useState(utcDay)
-  const [log,updateLog]=useState(()=>{
-    try{return JSON.parse(localStorage.getItem(store+'.visits'))||{}}catch{return {}}
-  })
   useEffect(()=>{
     const timer=setInterval(()=>setDay(utcDay()),60000)
     return ()=>clearInterval(timer)
   },[])
   const progress=rewards(done,log,day)
   const [selected,choose]=useState(0)
-  const [temporary,flag]=useState(false)
   const modal=useRef(null)
   const body=useRef(null)
   const [id,name,brief,color]=labs[selected]
@@ -93,13 +86,8 @@ export default function Campus(){
     workshop(body.current,lab,i=>{
       if(sound)cue(true)
       const stamp=utcDay()
-      const visits=record(log,i,stamp)
-      updateLog(visits)
       setDay(stamp)
-      try{localStorage.setItem(store+'.visits',JSON.stringify(visits))}catch{flag(true)}
-      const next=done.map((old,k)=>old||i===k)
-      setDone(next)
-      try{localStorage.setItem(store,JSON.stringify(next))}catch{flag(true)}
+      finish(i,stamp)
     })
     modal.current.showModal()
     modal.current.scrollTop=0
@@ -134,7 +122,12 @@ export default function Campus(){
           {log[i]>=day-((day+3)%7)&&log[i]<=day?'✓ ':''}{labs[i][1]}</button>)}</div>
       </div>
     </section>
-    <div className="u-title"><h2>Campus directory</h2><span>{done.filter(Boolean).length} / 10 explored · {temporary?'Session only':'This browser'}</span></div>
+    <Paths done={done} store={store} open={i=>{choose(i);open(i)}}/>
+    <div className="u-title"><h2>Campus directory</h2>
+      <div className="g-sync"><span role="status">{status}{memoryOnly?' · Local storage unavailable':''}</span>
+        {status==='Sync pending'&&<button onClick={retry}>Retry sync</button>}
+      </div>
+    </div>
     <div className="u-directory">{labs.map(([key,label,,tint],i)=>
       <button key={key} style={{'--neon':tint}} aria-pressed={selected===i} onClick={e=>{
         choose(i)

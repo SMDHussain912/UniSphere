@@ -76,7 +76,19 @@ def exercise_orbit(browser, width, name):
     expect(el('xp')).to_have_text('0 XP')
     expect(el('size')).to_have_text('0/32')
     api = BASE + 'api/v1/orbit'
-    pilot = page.request.get(api).json()['pilot']
+    snapshot = page.request.get(api).json()
+    pilot = snapshot['pilot']
+    campus = api + '/campus'
+    blank = [-1] * 10
+    sync = lambda days: page.request.post(campus, data={'pilot': pilot, 'days': days})
+    assert sync(blank).json()['days'] == blank
+    assert page.request.post(campus, data={'pilot': 'other', 'days': blank}).status == 403
+    for invalid in ([], [True] * 10, [999999999] * 10, [-2] * 10):
+        assert sync(invalid).status == 400
+    assert sync([100] + blank[1:]).json()['days'][0] == 100
+    assert sync([80, 90] + blank[2:]).json()['days'][:2] == [100, 90]
+    assert sync(blank).json()['days'][:2] == [100, 90]
+    assert page.request.get(api).json()['xp'] == snapshot['xp']
     post = lambda **body: page.request.post(api, data={'pilot': pilot, **body})
     assert post(mission=0, code='D', stars=3).status == 422
     assert post(mission=0, code='FFF').status == 422

@@ -8,6 +8,7 @@ const { cargoLevels, runCargo } = require('../Frontend/public/orbit/cargo');
 // One record per pilot. Best scores only increase and each badge has one slot.
 const Pilot = mongoose.model('OrbitPilot', new mongoose.Schema({
   _id: mongoose.Schema.Types.ObjectId,
+  campus: { type: Map, of: Number },
   scores: { type: Map, of: Number },
   cargo: { type: Map, of: Boolean },
   badges: { type: Map, of: Boolean },
@@ -26,6 +27,27 @@ router.get('/', (req, res, next) => {
   return authenticate(req, res, next);
 }, async (req, res) => {
   res.json(snapshot(req.user, await Pilot.findById(req.user._id)));
+});
+
+// Self-reported workshop history is private and never contributes to pilot XP.
+router.post('/campus', authenticate, async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const { pilot, days } = req.body || {};
+  if (pilot !== req.user.id) return res.sendStatus(403);
+  const today = Math.floor(Date.now() / 86400000);
+  if (!Array.isArray(days) || days.length !== 10 ||
+      days.some(day => !Number.isInteger(day) || day < -1 || day > today)) {
+    return res.status(400).json({ message: 'Invalid campus visit history.' });
+  }
+  const updates = {};
+  days.forEach((day, i) => {
+    if (day >= 0) updates['campus.' + i] = day;
+  });
+  const saved = Object.keys(updates).length
+    ? await Pilot.findByIdAndUpdate(req.user._id, { $max: updates },
+        { upsert: true, returnDocument: 'after' })
+    : await Pilot.findById(req.user._id);
+  return res.json({ pilot, days: days.map((_, i) => saved?.campus?.get(String(i)) ?? -1) });
 });
 
 router.post('/', authenticate, async (req, res) => {

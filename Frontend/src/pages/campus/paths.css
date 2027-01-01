@@ -1,0 +1,15 @@
+.path-panel{background:radial-gradient(ellipse at 95% 20%,#34245580,transparent 58%),#101933;border:1px solid var(--edge);border-radius:22px;margin-top:16px;padding:clamp(14px,2vw,26px)}
+.path-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.path-head label,.path-head span,.path-rail span{font-size:13px;color:var(--soft)}
+.path-head label{display:grid;gap:5px;max-width:100%}
+.path-head select{font:inherit;font-size:16px;color:white;padding:10px;border-radius:10px;background:#151d39;border:1px solid var(--edge);max-width:100%}
+.path-panel h2{margin-top:7px}
+.path-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:22px 0;position:relative;isolation:isolate}
+.path-rail:before{content:"";position:absolute;inset:50% 6% auto;border-top:2px dashed #8979ca;z-index:-1}
+.path-rail button{display:grid;align-content:start;justify-items:start;grid-template-columns:minmax(0,1fr);padding:16px;overflow-wrap:anywhere}
+.path-rail b{background:#0b1026;color:#bcbbff;display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
+.path-rail .recommended{border-color:var(--neon);box-shadow:0 0 24px #8bfaff12}
+.path-rail .cleared b{background:#80efcb;color:#0c1932}
+.path-rail strong{font-size:16px}
+.g-sync{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:800px){.path-rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.path-rail:before{display:none}.path-rail button{padding:11px}.path-rail strong{font-size:14px}}
