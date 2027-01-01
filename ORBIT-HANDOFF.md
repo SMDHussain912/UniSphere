@@ -31,3 +31,7 @@ Open /orbit.html and /cargo.html at the address Vite prints. Check the home and 
 Extend the playful learning experience across the web and mobile learner journeys. Consider extending pending submission recovery across browser restarts. Preserve guest play, accessibility and optional sound.
 
 An earlier cloud workspace became unavailable before its separate learner-pilot changes were committed. Local branch and unreachable commit checks found no matching pilot snapshot. Compare the repository against the intended features, especially native mobile challenge editing and peer reviews, moderation, privacy controls, lesson bookmarks, community threads, and Python and SQL practice. Do not assume those changes are included in this branch.
+
+## Developer Lab
+
+Open /developer.html for 24 simulation missions across eight disciplines. Deep links use /developer.html#games/2 and similar paths. Each mission uses a simplified mathematical model, not a hardware benchmark. Passing configurations are stored locally under uni.developer.v1 and checked on load. They do not award pilot XP. Run node --test Frontend/tests/developer.test.mjs to check the parameter grids. Browser checks for this new page are pending.

@@ -57,7 +57,8 @@ function Dashboard({ user }) {
     <div className="uni-between dash-title">
       <div><div className="uni-kicker"><Orbit size={16}/>My workspace</div><h1>{started ? 'Welcome back' : 'Welcome'}, {user.fullname?.firstname || 'learner'}</h1></div>
       <div className="uni-row"><a className="uni-btn" href="/orbit.html">▶ Orbit Run{pilot && <span>· {pilot.title} · {pilot.xp} XP</span>}</a>
-      <a className="uni-btn" href="/cargo.html"><Layers size={17}/> Cargo Lab {pilot?.cargo && <span>· {pilot.cargo.filter(Boolean).length}/8</span>}</a>
+      <a className="uni-btn" href="/developer.html">Developer Lab ↗</a>
+        <a className="uni-btn" href="/cargo.html"><Layers size={17}/> Cargo Lab {pilot?.cargo && <span>· {pilot.cargo.filter(Boolean).length}/8</span>}</a>
       <a href="#/map" className="uni-link">Explore planet map <ArrowUpRight size={17}/></a></div>
     </div>
     {failure}

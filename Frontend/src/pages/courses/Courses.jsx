@@ -32,6 +32,7 @@ function Hero({ user, resume, courses }) {
       <div className="uni-row">
         <a className="uni-btn" href={resume ? '#/learn/' + resume.slug : '#/courses'}>{resume ? 'Resume course' : 'Explore courses'} <ArrowRight size={18}/></a>
         <a className="uni-btn" href="/orbit.html">▶ Play Orbit Run</a>
+        <a className="uni-btn" href="/developer.html">Developer Lab ↗</a>
         <a className="uni-btn" href="/cargo.html"><Layers size={18}/> Cargo Lab · Python</a>
         <a className="uni-btn space-lab" href="#/code"><CodeXml size={20}/> Open Code Lab</a>
       </div>

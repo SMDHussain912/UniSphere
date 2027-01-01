@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Developer Lab · UniSphere</title>
+<link rel="stylesheet" href="/developer.css">
+</head>
+<body>
+<header><a href="/#/"><img src="/favicon.svg" width="30" alt="">UniSphere</a><span id="score"></span><a href="/#/code">Code Lab ↗</a></header>
+<main>
+<div class="intro"><div><small>ENGINEERING SIMULATOR</small><h1>Developer Lab</h1></div>
+<p>Choose a discipline. Tune a working model and pass every constraint to earn a field badge.</p></div>
+<nav aria-label="Disciplines" id="tracks"></nav>
+<section id="mission">
+<div class="heading"><div><small id="discipline"></small><h2 id="title"></h2></div><div id="tabs" role="group" aria-label="Mission"></div></div>
+<p id="story"></p>
+<div class="grid">
+<div class="card">
+<div class="line"><strong>Live simulation</strong><small id="signal">PREVIEW</small></div>
+<svg id="scene" viewBox="0 0 420 190" role="img" aria-label="Live system model"></svg>
+<div id="metrics"></div>
+<div id="sliders"></div>
+<details><summary>How the model works</summary><p id="model"></p></details>
+</div>
+<div class="card">
+<div class="line"><strong id="goal"></strong><small id="passed"></small></div>
+<div id="checks"></div>
+<div class="line"><button id="reset">Reset</button><button id="deploy">Test build →</button></div>
+<p id="feedback" role="status"></p>
+<details id="guide"><summary>Engineering hint</summary><p id="hint"></p></details>
+<details><summary>Recent builds</summary><div id="history"></div></details>
+</div></div>
+</section>
+<footer>Practice records stay in this browser, separate from course grades. <a href="/orbit.html">Orbit Run ↗</a> <a href="/cargo.html">Cargo Lab ↗</a></footer>
+</main>
+<script type="module" src="/developer.mjs"></script>
+</body>
+</html>
