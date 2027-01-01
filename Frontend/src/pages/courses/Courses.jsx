@@ -12,7 +12,7 @@ const palette = { javascript: '#ffcb57', nodejs: '#64dfab', react: '#68d6ff', sq
 function CourseCover({ slug }) {
   const type = slug.split('-')[0]
   return <div aria-hidden="true" className={'uni-cover uni-' + type} style={{ '--accent': palette[type] || '#9289ff' }}>
-    {palette[type] && <img src={'/' + type + '.webp'} alt=""/>}
+    <small>{type.toUpperCase()} / COURSE</small>
     <div className="uni-emblem">
       {type === 'react' ? <Atom size={68} strokeWidth={1.4}/> :
         type === 'sql' ? <Database size={55} strokeWidth={1.6}/> :

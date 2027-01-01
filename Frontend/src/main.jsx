@@ -6,6 +6,7 @@ import './studio.css'
 import './orbit.css'
 import './workspace.css'
 import App from './App.jsx'
+import './workbench.css'
 import { AuthProvider } from './auth/AuthContext'
 import { ThemeProvider } from './app/providers/ThemeProvider'
 

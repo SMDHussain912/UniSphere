@@ -6,7 +6,7 @@ const STORAGE_KEY = 'unisphere_theme'
 function readPreference() {
   try {
     const value = localStorage.getItem(STORAGE_KEY)
-    return ['light', 'dark', 'system'].includes(value) ? value : 'dark'
+    return ['light', 'dark', 'system'].includes(value) ? value : 'light'
   } catch {
     return 'dark'
   }

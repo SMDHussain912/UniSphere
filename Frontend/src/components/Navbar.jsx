@@ -21,7 +21,7 @@ const groups = [
 ]
 const desktop = [...main, ['campus', 'Campus', Layers]]
 const phone = [...main, groups[1][1][0], groups[4][1][0]]
-const aliases = { home:'', learn:'courses', code:'challenges' }
+const aliases = { home:'', learn:'courses', review:'projects', share:'projects' }
 
 export default function Navbar() {
   const path = useHashLocation().split('/')[0]
@@ -91,13 +91,22 @@ export default function Navbar() {
         aria-current={route === (primary ? current : path) ? 'page' : undefined} onClick={close}>
         <Icon size={18} aria-hidden="true"/>{title}</a>)
   }
-  return <header className="uni-header" ref={header}>
-    <div className="uni-width uni-bar command-bar">
-      <a href="#/" className="uni-logo" onClick={close}><img src="/favicon.svg" alt="" />UniSphere</a>
-      <nav aria-label="Main" className="orbit-dock">{links(desktop, true)}
-        <button aria-label="Explore all pages" aria-haspopup="dialog" onClick={open}
-          className={desktop.some(([r]) => r === current) ? '' : 'in-section'}><LayoutGrid size={17}/>Explore</button>
+  return <header className="uni-header wb-header" ref={header}>
+    <aside className="wb-side">
+      <a className="wb-brand" href="#/"><img width="35" src="/stamp.svg" alt=""/>UniSphere</a>
+      <nav aria-label="Workspace">
+        <small>Workspace</small>
+        {links(desktop,true)}
+        {links([['code','Code Lab',Terminal],['projects','Projects',FolderGit2]],true)}
+        <small>Network</small>
+        {links([groups[1][1][0],groups[1][1][1],groups[2][1][0],groups[2][1][1]],true)}
+        {staff&&links([['admin','Staff tools',Shield]])}
       </nav>
+      <button className="wb-all" aria-label="Explore all pages" aria-haspopup="dialog" onClick={open}><LayoutGrid size={18}/>All tools <kbd>⌘ K</kbd></button>
+    </aside>
+    <div className="uni-width uni-bar command-bar">
+      <a href="#/" className="uni-logo" onClick={close}><img src="/stamp.svg" alt="" />UniSphere</a>
+      <button className="wb-search" onClick={open}><Search size={18}/>Search courses and tools<kbd>Ctrl K</kbd></button>
       <div className="uni-tools">
         <button aria-label="Search pages and courses" title="Search (Ctrl / ⌘ K)" className="uni-icon launch-search" onClick={open}><Search/></button>
         <button aria-label="Toggle color theme" className="uni-icon" onClick={toggleTheme}>{theme === 'dark' ? <Sun/> : <Moon/>}</button>

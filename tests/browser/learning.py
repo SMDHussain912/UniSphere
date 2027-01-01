@@ -41,6 +41,12 @@ def exercise(browser, width, name):
     phone = width < 800
     button = lambda label: page.get_by_role('button', name=label, exact=True)
     page.goto(BASE)
+    expect(page.locator('.wb-hero')).to_be_visible()
+    for mode, dest in [('Learn', '#/courses'), ('Build', '#/projects'), ('Play', '#/campus')]:
+        page.locator('.wb-switch').get_by_role('button', name=mode, exact=True).click()
+        expect(page.locator('.wb-cta')).to_have_attribute('href', dest)
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.locator('.wb-cta').click()
     expect(page.locator('.u-directory button')).to_have_count(10)
     page.get_by_label('Rotate city').press('ArrowRight')
     expect(page.get_by_label('Rotate city')).to_have_value('35')
@@ -118,7 +124,7 @@ def exercise(browser, width, name):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     button('Account menu').click()
     button('Sign out').click()
-    expect(page.locator('.u-directory button')).to_have_count(10)
+    expect(page.locator('.wb-hero')).to_be_visible()
     expect(notes).to_have_count(0)
     assert not errors, errors
     page.context.close()

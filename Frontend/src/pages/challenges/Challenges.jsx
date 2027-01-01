@@ -4,7 +4,6 @@ import { api } from '../../api'
 import { useAuth } from '../../auth/AuthContext'
 
 const Playground = lazy(() => import('./Playground'))
-const planets = ['javascript', 'react', 'sql']
 
 export default function Challenges({ slug }) {
   const { user } = useAuth()
@@ -39,7 +38,7 @@ export default function Challenges({ slug }) {
     </div>
     {result.challenges.length ? <div className="tasks">
       {result.challenges.map((task, i) => <a className="task" key={task.slug} href={'#/challenges/' + task.slug}>
-        <img src={'/' + planets[i % planets.length] + '.webp'} alt=""/>
+        <b className="wb-index">{String(i+1).padStart(2,"0")}</b>
         <div><div className="space-tag">{task.topic}</div>
           <h2>{task.title}</h2>
           <p className="uni-row"><Clock3 size={16}/>{task.minutes} min <Sparkles size={16}/> {task.points} points</p>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, BookOpen, Check, Clock3, CodeXml, Compass, Layers, MessageSquare, Orbit, Sparkles } from 'lucide-react'
-import Campus from './campus/Campus'
+import Workbench, {Arcade} from '../components/Workbench'
 import { city } from './campus/city.mjs'
 const skyline=city(.62,2)
 import { useAuth } from '../auth/AuthContext'
@@ -8,7 +8,7 @@ import { api } from '../api'
 
 export default function Home() {
   const { user } = useAuth()
-  return user ? <Dashboard key={user._id || user.id} user={user}/> : <Campus/>
+  return user ? <Dashboard key={user._id || user.id} user={user}/> : <Workbench/>
 }
 
 function Dashboard({ user }) {
@@ -58,20 +58,12 @@ function Dashboard({ user }) {
   return <div className="uni dashboard">
     <div className="uni-between dash-title">
       <div><div className="uni-kicker"><Orbit size={16}/>My workspace</div><h1>{started ? 'Welcome back' : 'Welcome'}, {user.fullname?.firstname || 'learner'}</h1></div>
-      <div className="uni-row"><a className="uni-btn" href="/orbit.html">▶ Orbit Run{pilot && <span>· {pilot.title} · {pilot.xp} XP</span>}</a>
-      <a className="uni-btn" href="/developer.html">Developer Lab ↗</a>
-        <a className="uni-btn" href="/cargo.html"><Layers size={17}/> Cargo Lab {pilot?.cargo && <span>· {pilot.cargo.filter(Boolean).length}/8</span>}</a>
-      <a href="#/map" className="uni-link">Explore planet map <ArrowUpRight size={17}/></a></div>
+      <a className="wb-pilot" href="/orbit.html">Orbit Run · {pilot ? pilot.title+' / '+pilot.xp+' XP':'Open campaign'} <ArrowUpRight size={17}/></a>
     </div>
     {failure}
-    <a className="u-launch" href="#/campus">
-      <svg viewBox="0 -70 800 670" aria-hidden="true" dangerouslySetInnerHTML={{__html:skyline}}/>
-      <div><strong>Explore the 3D campus</strong><span>10 interactive labs · Open the city</span></div>
-      <ArrowUpRight size={21}/>
-    </a>
     <div className="dash-grid">
       <section className="resume-card">
-        <div className="dash-planet" aria-hidden="true"><img src={'/' + (course?.slug.split('-')[0] || 'javascript') + '.webp'} alt=""/></div>
+        <img className="wb-resume-art" alt="" src="/desk.svg"/>
         <div className="uni-kicker"><Sparkles size={16}/>{resume ? started ? 'Continue where you left off' : 'First lesson' : 'All caught up'}</div>
         <h2>{resume?.title || 'Build something new'}</h2>
         <div className="uni-row">{course?.title || (resume ? 'JavaScript practice' : 'Project library')}{resume && <><span className="uni-row"><Clock3 size={15}/>{resume.minutes} min</span></>}</div>
@@ -83,6 +75,12 @@ function Dashboard({ user }) {
         <a className="uni-link" href={'#/' + next[0]}>Open activity <ArrowRight size={16}/></a>
       </section>
     </div>
+    <a className="u-launch" href="#/campus">
+      <svg viewBox="0 -70 800 670" aria-hidden="true" dangerouslySetInnerHTML={{__html:skyline}}/>
+      <div><strong>Explore the 3D campus</strong><span>10 interactive labs · Open the city</span></div>
+      <ArrowUpRight size={21}/>
+    </a>
+    <Arcade/>
     <div className="dash-grid">
       <div>
         <div className="uni-between dash-label"><h2>My courses</h2>
@@ -91,7 +89,7 @@ function Dashboard({ user }) {
             {courses.map(c => <option key={c.slug} value={c.slug}>{c.title}</option>)}
           </select></div>
         <div className="uni-panel dash-list">{courses.map(c => <a key={c.slug} href={'#/' + (c.next?.path || 'learn/' + c.slug)}>
-          <img alt="" src={'/' + c.slug.split('-')[0] + '.webp'}/>
+          <span className="wb-course-icon"><BookOpen size={18}/></span>
           <div><strong>{c.title}{goal === c.slug && <small>Goal</small>}</strong>
             <progress aria-label={c.title} max={c.count} value={c.done}/></div>
           <span>{c.done} / {c.count}</span>{c.next ? <ArrowUpRight/> : <Check/>}</a>)}</div>

@@ -1,0 +1,28 @@
+/* Game surfaces share the workspace controls and palette. */
+:root{--mint:#c2ef70;--gold:#ffae72;--line:#c7d5c73b;--edge:#c7d5c73b;--dim:#bdc8bf;--ink:#151e19;--muted:#bdc8bf}
+body{background:radial-gradient(#ffffff0a 1px,transparent 1px) 0 0/17px 17px,#151b18;color:#f4f4e9}
+header{border-bottom:1px solid var(--edge)}
+header a:first-child{color:#f4f4e9;font-weight:850;letter-spacing:-.05em}
+header img{border-radius:8px}
+body h1{letter-spacing:-.065em}
+body h1 em{color:var(--mint)}
+.stage,.panel,.card,dialog,#atlas,.world{background:#212b25;border-color:var(--edge);border-radius:16px;box-shadow:0 4px 0 #0d1411}
+#atlas{background:#18211d}
+body button,body #snippets button,#levels button,body .tools button,body select,#keys button,body #daily{background:#2d3932;border-color:#48554b;border-radius:9px;color:#fbf8ec}
+body button:enabled:hover,body #levels button:hover:enabled{background:#465349;color:white;border-color:var(--mint)}
+body #levels button[aria-pressed=true],body #keys button:hover,body button[aria-pressed=true]:not(:disabled){background:#c2ef70;color:#19241b;border-color:#c2ef70;box-shadow:none}
+#levels button[aria-pressed=true] small,#keys button:hover b{color:#19241b}
+body #play,body #testpatch,body #run,body #next,body #launchmap,body #battle,body .boss:enabled,body #deploy{background:#ff733f;border:1px solid #121713;box-shadow:0 3px #0d1310;color:#121713}
+body #play:hover,body #run:hover,body #testpatch:hover,body #deploy:hover{background:#ff9a64;color:#181c19}
+body #program,body #patch,body #checks,body .source{background:#111915}
+body #program .lit{background:#bb471b}
+body #keys button b,body .label{color:#caf58e}
+body #keys button:hover b{color:#18221b}
+body p,body footer,body details{color:#c0cbbf}
+body #scene{background-color:#111915}
+body #tracks button[aria-pressed=true]{background:#28352d;color:var(--accent);border-color:var(--accent)}
+
+body .hangar,body .editor{background:#202b25;border-radius:16px;box-shadow:0 4px #101410}
+body #levels button[aria-pressed=true]:hover{background:var(--mint);color:#171e18}
+body #levels button:disabled{opacity:.6}
+body #board{border-color:#899d97}
