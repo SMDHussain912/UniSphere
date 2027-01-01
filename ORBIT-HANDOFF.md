@@ -37,3 +37,9 @@ An earlier cloud workspace became unavailable before its separate learner-pilot 
 The guest homepage and #/campus use a draggable orthographic city. The signed-in dashboard has a campus entrance. The original course globe stays at #/map. The campus offers 10 hands-on activities, including a local two-player duel. Exploration markers are browser-local, independent of grades and XP. SQL, JSX and Markdown exports are generated in the browser.
 
 Run node --test Frontend/tests/campus.test.mjs and the expanded tests/browser/learning.py. The campus needs visual review at desktop and phone sizes before merge.
+
+## Campus street view
+
+Choose Walk in 3D on the campus. WebGL draws a boulevard with ten doors. Focus the canvas and use arrows or WASD, then press Enter at a door. The touch pad and Visit button are alternatives. City map remains available without GPU support. Day or night is initialized from local time. Rain and synthesized audio effects are opt-in.
+
+Daily and weekly challenges use UTC dates, with weeks starting Monday. Repeat an existing workshop to count it for the current challenge. Campus ranks and suit colors use unique completed labs, separately from account XP. Records remain local to this browser per signed-in user or guest. Run node --test Frontend/tests/journey.test.mjs and tests/browser/learning.py as described above. Verify WebGL rendering and touch input on hardware before merging.

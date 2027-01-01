@@ -44,6 +44,24 @@ def exercise(browser, width, name):
     expect(page.locator('.u-directory button')).to_have_count(10)
     page.get_by_label('Rotate city').press('ArrowRight')
     expect(page.get_by_label('Rotate city')).to_have_value('35')
+    button('Walk in 3D').click()
+    if page.evaluate("!!document.createElement('canvas').getContext('webgl')"):
+        canvas = page.locator('.g-view canvas')
+        expect(page.locator('.g-hud span')).to_have_text('Algorithm tower')
+        canvas.focus()
+        page.keyboard.down('ArrowRight')
+        try:
+            expect(page.locator('.g-hud span')).to_have_text('Data vault')
+        finally:
+            page.keyboard.up('ArrowRight')
+        canvas.press('Enter')
+        expect(page.locator('.u-dialog h2')).to_have_text('Data vault')
+        page.keyboard.press('Escape')
+        button('Rain').click()
+        expect(page.locator('.g-rain')).to_be_visible()
+        button('City map').click()
+    else:
+        button('Open map').click()
     for i in range(10):
         page.locator('.u-directory button').nth(i).click()
         button('Enter lab').click()

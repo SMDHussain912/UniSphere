@@ -4,7 +4,11 @@ import { useAuth } from '../../auth/AuthContext'
 import { labs } from './models.mjs'
 import { city } from './city.mjs'
 import { workshop } from './workshop.mjs'
+import Street from './Street'
+import {record,rewards} from './journey.mjs'
 import './campus.css'
+
+const utcDay=()=>Math.floor(Date.now()/86400000)
 
 function Scene({ selected, choose }) {
   const [angle, rotate] = useState(34)
@@ -44,6 +48,37 @@ export default function Campus(){
       return labs.map((_,i)=>saved?.[i]===true)
     }catch{return labs.map(()=>false)}
   })
+  const [sound,setSound]=useState(false)
+  const audio=useRef(null)
+  useEffect(()=>()=>{audio.current?.close().catch(()=>{})},[])
+  function cue(reward=false){
+    try{
+      const ctx=audio.current || new AudioContext()
+      audio.current=ctx
+      if(ctx.state==='suspended')ctx.resume().catch(()=>setSound(false))
+      const duration=reward ? .32 : .09
+      const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate)
+      const samples=buffer.getChannelData(0)
+      for(let k=0;k<samples.length;k++)samples[k]=(Math.random()*2-1)*.12*(1-k/samples.length)**2
+      const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
+      source.buffer=buffer
+      filter.type='bandpass'
+      filter.frequency.value=reward?700:1850
+      filter.frequency.exponentialRampToValueAtTime(reward?6500:350,ctx.currentTime+duration)
+      source.connect(filter).connect(ctx.destination)
+      source.start()
+    }catch{setSound(false)}
+  }
+  const [street,toggle]=useState(false)
+  const [day,setDay]=useState(utcDay)
+  const [log,updateLog]=useState(()=>{
+    try{return JSON.parse(localStorage.getItem(store+'.visits'))||{}}catch{return {}}
+  })
+  useEffect(()=>{
+    const timer=setInterval(()=>setDay(utcDay()),60000)
+    return ()=>clearInterval(timer)
+  },[])
+  const progress=rewards(done,log,day)
   const [selected,choose]=useState(0)
   const [temporary,flag]=useState(false)
   const modal=useRef(null)
@@ -53,8 +88,15 @@ export default function Campus(){
     const node=body.current
     return ()=>{node.oninput=null}
   },[])
-  function open(){
-    workshop(body.current,selected,i=>{
+  function open(lab=selected){
+    if(sound)cue()
+    workshop(body.current,lab,i=>{
+      if(sound)cue(true)
+      const stamp=utcDay()
+      const visits=record(log,i,stamp)
+      updateLog(visits)
+      setDay(stamp)
+      try{localStorage.setItem(store+'.visits',JSON.stringify(visits))}catch{flag(true)}
       const next=done.map((old,k)=>old||i===k)
       setDone(next)
       try{localStorage.setItem(store,JSON.stringify(next))}catch{flag(true)}
@@ -63,18 +105,34 @@ export default function Campus(){
     modal.current.scrollTop=0
   }
   return <div className="u-campus" style={{'--neon':color}}>
+    <div className="g-bar">
+      <div><small>CAMPUS RANK</small><strong>{progress.rank} · {progress.count}/10</strong></div>
+      <div className="g-switch"><button aria-pressed={sound} onClick={()=>{setSound(!sound);if(!sound)cue()}}>{sound?'Sound on':'Sound off'}</button><button aria-pressed={!street} onClick={()=>toggle(false)}>City map</button>
+      <button aria-pressed={street} onClick={()=>toggle(true)}>Walk in 3D</button></div>
+    </div>
     <section className="u-island">
       <div className="u-copy">
         <div className="u-caption"><i/> UNISPHERE / CAMPUS 01</div>
-        <h1>Build your<br/><em>own world.</em></h1>
-        <p>Rotate the city. Pick a building.<br/>Try a real engineering task.</p>
+        <h1>{street?'Explore the':'Build your'}<br/><em>{street?'boulevard.':'own world.'}</em></h1>
+        <p>{street?'Focus the scene and walk with WASD or the arrows. Step near a door to visit.':'Rotate the city, choose a building or try the 3D street view.'}</p>
         <div className="u-focus" data-lab={id}>
           <small>LAB {String(selected+1).padStart(2,'0')} / 10</small>
           <h2>{name}</h2><p>{brief}</p>
-          <button className="u-go" onClick={open}>Enter lab <ArrowUpRight size={19}/></button>
+          <button className="u-go" onClick={()=>open()}>Enter lab <ArrowUpRight size={19}/></button>
         </div>
       </div>
-      <Scene selected={selected} choose={choose}/>
+      {street?<Street selected={selected} choose={choose} enter={open} count={progress.count} store={store} leave={()=>toggle(false)}/>:<Scene selected={selected} choose={choose}/>}
+    </section>
+    <section className="g-quests" aria-label="Campus quests">
+      <button onClick={()=>{choose(progress.daily);open(progress.daily)}}>
+        <small>DAILY · UTC {progress.dailyDone?'✓':'→'}</small>
+        <strong>{labs[progress.daily][1]}</strong>
+        <span>{progress.dailyDone?'Completed today':'Finish this workshop today'}</span>
+      </button>
+      <div><small>WEEKLY CIRCUIT · {progress.progress}/3</small>
+        <div>{progress.weekly.map(i=><button key={i} onClick={()=>{choose(i);open(i)}}>
+          {log[i]>=day-((day+3)%7)&&log[i]<=day?'✓ ':''}{labs[i][1]}</button>)}</div>
+      </div>
     </section>
     <div className="u-title"><h2>Campus directory</h2><span>{done.filter(Boolean).length} / 10 explored · {temporary?'Session only':'This browser'}</span></div>
     <div className="u-directory">{labs.map(([key,label,,tint],i)=>

@@ -77,3 +77,36 @@
 .u-launch strong{font-size:21px;letter-spacing:-.04em}
 .u-launch span{display:block;color:#9bf5e4;font-size:13px}
 @media(max-width:780px){.u-launch>svg:first-child{opacity:.35;right:-70px}}
+
+.g-bar,.g-custom,.g-switch,.g-quests>div>div{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.g-bar{justify-content:space-between;margin-bottom:15px}
+.g-bar strong,.g-quests strong{display:block;font-size:19px}
+.g-switch{border-radius:17px;padding:5px;background:#192340}
+.g-switch button{border-color:transparent;background:transparent}
+.g-switch button[aria-pressed=true]{background:var(--neon);color:#091121}
+.g-street{min-width:0;padding:16px}
+.g-error{padding:30px}
+.g-view{position:relative;overflow:hidden;border-radius:20px;border:1px solid #ffffff40;background:#161c37}
+.g-view canvas{display:block;width:100%;height:clamp(390px,44vw,610px);outline-offset:-4px}
+.g-hud{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:96%;width:max-content;background:#090e22ee;padding:7px 14px;border:1px solid #8991bc66;border-radius:18px;font-size:14px;font-weight:700}
+.g-hud button{background:var(--neon);color:#0d1538}
+.g-hud button:hover{color:#0d1538}
+.g-pad{position:absolute;bottom:12px;left:12px;display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+.g-pad button{width:44px;justify-content:center;background:#0c132dd9;border-color:#ffffff59;touch-action:none;user-select:none;font-size:20px;padding:0}
+.g-pad button:first-child{grid-column:2}
+.g-pad button:nth-child(2){grid-column:1}
+.g-pad button:active{color:#101834;background:var(--neon)}
+.g-custom{margin-top:12px}
+.g-custom .g-paint{justify-content:center;min-width:44px;border:3px solid var(--paint);background:var(--paint);color:#101932;padding:5px;border-radius:50%}
+.g-custom .g-paint[aria-pressed=true]{box-shadow:0 0 0 2px #131728,0 0 0 4px white;color:#101932}
+.g-rain{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(106deg,transparent 0 31px,#c9dcff33 32px,transparent 33px) 0 0/170px 65px;mask-image:repeating-linear-gradient(170deg,#000 0 12px,transparent 14px 40px);animation:g-storm .7s linear infinite}
+@keyframes g-storm{to{background-position:-170px 260px}}
+.g-quests{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-top:15px}
+.g-quests>button,.g-quests>div{display:grid;align-content:center;gap:5px;background:linear-gradient(110deg,#1c2547,#121932);border:1px solid var(--edge);padding:18px;border-radius:18px}
+.g-quests span{font-size:13px;color:var(--soft)}
+.g-quests>div>div{margin-top:5px}
+@media(max-width:900px){.g-quests{grid-template-columns:1fr}.g-street{padding:8px}.g-custom{gap:7px}.g-custom button{font-size:12px;padding:8px}}
+@media(max-width:740px){.g-street,.g-error{grid-row:3}.g-view canvas{height:clamp(320px,64svh,430px)}.g-pad{left:5px;bottom:5px}.g-hud{font-size:12px}.g-custom{justify-content:center}}
+@media(prefers-reduced-motion:reduce){.g-rain{animation:none}}
+
+@media(max-width:500px){.g-switch{gap:2px;flex-wrap:wrap}.g-switch button{font-size:12px;padding:8px}}
